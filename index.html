@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='none' stroke='%230f766e' stroke-width='9'/><path d='M50 27 V50 L67 62' fill='none' stroke='%230f766e' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <meta name="description" content="Compare a job offer against your current role in hours of life, not just dollars: effective hourly rate, share of your waking life sold, what your free time is worth, and the base salary that would actually tie your current rate." />
+    <meta property="og:title" content="True Work Life Calculator" />
+    <meta property="og:description" content="A bigger paycheck can still be a pay cut. Compare roles by hours of life vs. hours of work — and what your free time means to you." />
+    <meta property="og:type" content="website" />
+    <title>True Work Life Calculator</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f2f5f4;
+        --panel: #ffffff;
+        --panel-2: #f5f8f7;
+        --ink: #12211f;
+        --ink-soft: #3f524e;
+        --ink-faint: #6d827c;
+        --line: #d5e0dc;
+        --line-strong: #b3c6c0;
+        --accent: #0f766e;
+        --accent-soft: #d9f0ec;
+        --trade: #b45309;
+        --trade-soft: #fbeed3;
+        --red: #b3352b;
+        --red-soft: #f9e3e0;
+        --focus: #0f766e;
+        --shadow: 0 1px 2px rgba(18, 33, 31, .06), 0 8px 24px -12px rgba(18, 33, 31, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1211;
+          --panel: #131c1b;
+          --panel-2: #1a2422;
+          --ink: #e6f0ee;
+          --ink-soft: #aec4bf;
+          --ink-faint: #7d948e;
+          --line: #273633;
+          --line-strong: #3a4f4a;
+          --accent: #2dd4bf;
+          --accent-soft: #0f2e2a;
+          --trade: #f0a24a;
+          --trade-soft: #3a2a12;
+          --red: #f0766a;
+          --red-soft: #3a1d1a;
+          --focus: #2dd4bf;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+
+      /* ---------- Header ---------- */
+      header { max-width: 720px; }
+      h1 { font-size: clamp(1.9rem, 4.5vw, 2.7rem); line-height: 1.08; margin: 0 0 10px; letter-spacing: -0.02em; font-weight: 700; }
+      h1 .vs { color: var(--accent); }
+      .lede { margin: 0; color: var(--ink-soft); font-size: 1.05rem; }
+      .lede strong { color: var(--ink); }
+
+      /* ---------- What free time means ---------- */
+      .ask {
+        margin-top: 24px;
+        background: var(--accent-soft);
+        border: 1px solid var(--line-strong);
+        border-radius: 14px;
+        padding: 20px 22px 22px;
+      }
+      .ask h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.01em; line-height: 1.25; }
+      .ask .ask-sub { margin: 0 0 16px; color: var(--ink-soft); max-width: 640px; }
+      .ask-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 22px; align-items: start; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        font-family: inherit; font-size: .9rem; font-weight: 600;
+        padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer;
+        border: 1.5px solid var(--line-strong); background: var(--panel); color: var(--ink);
+      }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+      .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .ask .custom { margin-top: 12px; max-width: 420px; }
+      .ask input[type="text"], .ask input[type="number"] { background: var(--panel); }
+      .ask .buyback-row { display: grid; grid-template-columns: 1fr 110px; gap: 12px; align-items: center; }
+      .ask input[type="range"] { accent-color: var(--accent); }
+      .ask .life-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; align-items: start; }
+      .ask .life-inputs input { height: 42px; }
+
+      /* ---------- Hours of life ---------- */
+      .life-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .8rem; color: var(--ink-soft); margin: 4px 0 14px; }
+      .life-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line-strong); }
+      .sw-work { background: var(--accent); }
+      .sw-maint { background: var(--line-strong); }
+      .sw-yours { background: var(--accent-soft); }
+      .life-row { margin-bottom: 16px; }
+      .life-row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+      .life-row-head .who { font-size: .82rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+      .life-row-head .sold { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: .86rem; color: var(--ink-soft); text-align: right; }
+      .life-track { display: flex; height: 30px; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+      .life-track .seg { height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: width .35s ease; }
+      .life-track .seg span { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: .74rem; font-weight: 600; white-space: nowrap; padding: 0 4px; }
+      .seg-work-now { background: var(--accent); color: var(--bg); }
+      .seg-work-offer { background: var(--trade); color: var(--bg); }
+      .seg-maint { background: var(--line-strong); color: var(--ink); }
+      .seg-yours { background: var(--accent-soft); color: var(--ink-soft); }
+      .life-caption { font-size: .84rem; color: var(--ink-faint); margin-top: 6px; }
+      .life-caption strong { color: var(--ink); font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .life-trade { font-size: 1.02rem; margin: 4px 0 0; }
+      .life-trade strong { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .buyback-line { margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: .96rem; color: var(--ink-soft); }
+      .buyback-line strong { color: var(--ink); font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+
+      /* ---------- Verdict ---------- */
+      .verdict {
+        margin-top: 26px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 14px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        padding: 20px 22px;
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .verdict .stamp {
+        flex: 0 0 auto;
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        padding: 7px 10px;
+        border-radius: 6px;
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+      .verdict.win .stamp { background: var(--accent-soft); color: var(--accent); }
+      .verdict.trade .stamp { background: var(--trade-soft); color: var(--trade); }
+      .verdict.lose .stamp { background: var(--red-soft); color: var(--red); }
+      .verdict h2 { margin: 0 0 4px; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; }
+      .verdict p { margin: 0; color: var(--ink-soft); }
+      .verdict p strong { color: var(--ink); }
+
+      /* ---------- Layout ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 20px;
+        margin-top: 20px;
+        align-items: start;
+      }
+      .col-inputs { display: grid; gap: 20px; }
+      .col-results { display: grid; gap: 20px; }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px 22px 22px;
+      }
+      .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+      .panel-head h3 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+      .panel-head .tag {
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+        padding: 4px 8px; border-radius: 5px; white-space: nowrap;
+      }
+      .tag-now { background: var(--accent-soft); color: var(--accent); }
+      .tag-offer { background: var(--trade-soft); color: var(--trade); }
+      .panel .sub { margin: 0 0 14px; color: var(--ink-faint); font-size: .88rem; }
+
+      /* ---------- Form ---------- */
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+      .field { display: grid; gap: 5px; }
+      .field.wide { grid-column: 1 / -1; }
+      .field label { font-size: .8rem; font-weight: 600; color: var(--ink-soft); letter-spacing: .01em; }
+      .field .hint { font-size: .74rem; color: var(--ink-faint); font-weight: 400; }
+      .input-wrap { position: relative; }
+      .input-wrap .prefix, .input-wrap .suffix {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: .85rem; color: var(--ink-faint); pointer-events: none;
+      }
+      .input-wrap .prefix { left: 10px; }
+      .input-wrap .suffix { right: 10px; }
+      input[type="number"], input[type="text"] {
+        width: 100%;
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 1rem;
+        padding: 9px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--panel-2);
+        color: var(--ink);
+        min-height: 42px;
+      }
+      input.has-prefix { padding-left: 24px; }
+      input.has-suffix { padding-right: 30px; }
+      input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+      input[type="range"] { width: 100%; accent-color: var(--trade); min-height: 36px; padding: 0; border: none; background: none; }
+      .divider { border: none; border-top: 1px dashed var(--line-strong); margin: 16px 0 14px; }
+      .section-label { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 10px; }
+
+      /* ---------- Result cards ---------- */
+      .rate-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .rate-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--panel-2); }
+      .rate-card.now { border-top: 3px solid var(--accent); }
+      .rate-card.offer { border-top: 3px solid var(--trade); }
+      .rate-card .who { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+      .rate-card .rate { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+      .rate-card .rate small { font-size: .95rem; color: var(--ink-faint); font-weight: 400; }
+      .rate-card dl { margin: 12px 0 0; display: grid; gap: 4px; }
+      .rate-card dl div { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; }
+      .rate-card dt { color: var(--ink-faint); }
+      .rate-card dd { margin: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 500; }
+
+      .bars { margin-top: 18px; display: grid; gap: 10px; }
+      .bar-row { display: grid; grid-template-columns: 86px 1fr 74px; align-items: center; gap: 10px; font-size: .82rem; }
+      .bar-row .blabel { color: var(--ink-soft); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bar-track { height: 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 7px 0 0 7px; transition: width .35s ease; }
+      .bar-fill.now { background: var(--accent); }
+      .bar-fill.offer { background: var(--trade); }
+      .bar-row .bval { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; text-align: right; font-weight: 500; }
+
+      .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+      .tile { border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+      .tile .t-label { font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 4px; }
+      .tile .t-value { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
+      .tile .t-note { font-size: .82rem; color: var(--ink-soft); margin-top: 3px; }
+      .pos { color: var(--accent); }
+      .neg { color: var(--red); }
+
+      .takeaway { margin: 0; font-size: 1rem; }
+      .takeaway + .takeaway { margin-top: 10px; }
+      .takeaway strong { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .big-figure { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+      .breakeven-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .breakeven-grid > div + div { border-left: 1px dashed var(--line-strong); padding-left: 18px; }
+      .be-label { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 6px; }
+      .be-note { font-size: .86rem; color: var(--ink-soft); margin: 6px 0 0; }
+
+      /* ---------- Scenarios ---------- */
+      .scenarios { margin-top: 20px; }
+      table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+      th { text-align: left; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; padding: 0 12px 10px 0; border-bottom: 1.5px solid var(--line-strong); }
+      th.num, td.num { text-align: right; }
+      td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      td.num { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      tr.hl td { background: var(--trade-soft); }
+      tr.hl td:first-child { border-radius: 8px 0 0 8px; }
+      tr.hl td:last-child { border-radius: 0 8px 8px 0; }
+      .sc-name { font-weight: 600; }
+      .sc-desc { display: block; font-weight: 400; font-size: .8rem; color: var(--ink-faint); }
+      .pill { display: inline-block; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+      .pill.up { background: var(--accent-soft); color: var(--accent); }
+      .pill.down { background: var(--red-soft); color: var(--red); }
+      .pill.flat { background: var(--panel-2); color: var(--ink-soft); }
+
+      footer { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+      .fineprint { color: var(--ink-faint); font-size: .82rem; max-width: 640px; margin: 0; }
+      .copy-btn {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: .9rem; font-weight: 600;
+        padding: 10px 18px; min-height: 44px; border-radius: 9px; cursor: pointer;
+        border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      }
+      .copy-btn:active { transform: translateY(1px); }
+      .copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+      @media (max-width: 860px) {
+        .ask-grid { grid-template-columns: 1fr; }
+        .grid { grid-template-columns: 1fr; }
+        .col-results { order: -1; }
+        .breakeven-grid { grid-template-columns: 1fr; }
+        .breakeven-grid > div + div { border-left: none; border-top: 1px dashed var(--line-strong); padding-left: 0; padding-top: 16px; }
+      }
+      @media (max-width: 560px) {
+        .wrap { padding: 20px 14px 40px; }
+        .panel { padding: 16px; }
+        .verdict { flex-direction: column; gap: 10px; padding: 16px; }
+        .rate-cards { grid-template-columns: 1fr; }
+        .tiles { grid-template-columns: 1fr; }
+        .fields { grid-template-columns: 1fr 1fr; }
+        /* Scenario table becomes stacked rows */
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tr { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+        tr.hl td { background: transparent; }
+        tr.hl { background: var(--trade-soft); }
+        td { border: none; padding: 3px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+        td::before { content: attr(data-label); font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+        td.sc-cell { display: block; }
+        td.sc-cell::before { content: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bar-fill, .life-track .seg { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>True Work <span class="vs">Life</span> Calculator</h1>
+        <p class="lede">A bigger paycheck can still be a pay cut — because money is renewable and hours aren't. You get roughly <strong><span id="ledeWaking">5,840</span> waking hours a year</strong>. This compares your current role against an offer by what each does to those hours: how much of your waking life it buys, and what it pays for the free time it takes. Sample numbers are filled in below to show how it works — replace them with your own.</p>
+      </header>
+
+      <section class="ask" aria-labelledby="askHead">
+        <h2 id="askHead">First — what does free time mean to you?</h2>
+        <p class="ask-sub">An hour isn't worth the same to everyone. Name what yours are for, and every verdict below will speak in those terms instead of just dollars.</p>
+        <div class="ask-grid">
+          <div>
+            <p class="section-label" id="meaningLabel">My free hours are for…</p>
+            <div class="chips" role="group" aria-labelledby="meaningLabel">
+              <button type="button" class="chip" aria-pressed="false" data-phrase="evenings with family">Family evenings</button>
+              <button type="button" class="chip" aria-pressed="false" data-phrase="health and sleep">Health &amp; sleep</button>
+              <button type="button" class="chip" aria-pressed="false" data-phrase="time building your own thing">Building my own thing</button>
+              <button type="button" class="chip" aria-pressed="false" data-phrase="rest and recovery">Rest &amp; recovery</button>
+              <button type="button" class="chip" aria-pressed="false" data-phrase="friends and a life outside work">Friends &amp; life outside work</button>
+            </div>
+            <div class="field custom">
+              <label for="meaningCustom">Or say it your way <span class="hint">(e.g. “evenings with my kids”)</span></label>
+              <input type="text" id="meaningCustom" maxlength="60" placeholder="your free time" style="font-family: inherit;" />
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="buyback">What would you pay to buy back one hour?</label>
+              <div class="buyback-row">
+                <input type="range" id="buybackRange" min="0" max="400" step="5" value="75" aria-hidden="true" tabindex="-1" />
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="buyback" value="75" min="0" step="5" inputmode="numeric" /></div>
+              </div>
+              <span class="hint">An evening back, an hour of sleep, an hour with family — name your price. A starting guess is filled in; move it until it feels honest, and we'll hold the offer to it.</span>
+            </div>
+            <div class="life-inputs">
+              <div class="field">
+                <label for="lifeSleep">Sleep <span class="hint">(hrs/night)</span></label>
+                <input type="number" id="lifeSleep" value="8" min="0" max="20" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="lifeMaint">Life upkeep <span class="hint">(hrs/day)</span></label>
+                <input type="number" id="lifeMaint" value="3" min="0" max="16" step="0.5" inputmode="decimal" />
+                <span class="hint">Meals, chores, errands, admin — awake, but not really yours.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="verdict trade" id="verdict" aria-live="polite">
+        <span class="stamp" id="verdictStamp">Verdict</span>
+        <div>
+          <h2 id="verdictTitle">…</h2>
+          <p id="verdictBody">…</p>
+        </div>
+      </section>
+
+      <div class="grid">
+        <div class="col-inputs">
+          <section class="panel" aria-labelledby="nowHead">
+            <div class="panel-head">
+              <h3 id="nowHead">Current role</h3>
+              <span class="tag tag-now" id="nowTag">Current role</span>
+            </div>
+            <p class="sub">Your baseline. Sample numbers are filled in — replace them with your own.</p>
+            <div class="fields">
+              <div class="field wide">
+                <label for="nowName">Company / role <span class="hint">(just a label)</span></label>
+                <input type="text" id="nowName" value="Current role" maxlength="48" style="font-family: inherit;" />
+              </div>
+              <div class="field">
+                <label for="nowBase">Base salary</label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowBase" value="110000" min="0" step="1000" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="nowBonusPct">Bonus <span class="hint">(% of base)</span></label>
+                <div class="input-wrap"><input class="has-suffix" type="number" id="nowBonusPct" value="0" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
+              </div>
+              <div class="field">
+                <label for="nowEquity">Equity / RSUs <span class="hint">(per year)</span></label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="nowOther">Other comp <span class="hint">(per year)</span></label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowOther" value="0" min="0" step="500" inputmode="numeric" /></div>
+              </div>
+            </div>
+            <hr class="divider" />
+            <p class="section-label">Your time</p>
+            <div class="fields">
+              <div class="field">
+                <label for="nowHours">Hours per day</label>
+                <input type="number" id="nowHours" value="8" min="0" max="24" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="nowDays">Days per week</label>
+                <input type="number" id="nowDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="nowWeeksOff">Weeks off / year</label>
+                <input type="number" id="nowWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="nowCommute">Commute <span class="hint">(hrs/week)</span></label>
+                <input type="number" id="nowCommute" value="0.5" min="0" step="0.5" inputmode="decimal" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="offerHead">
+            <div class="panel-head">
+              <h3 id="offerHead">The offer</h3>
+              <span class="tag tag-offer" id="offerTag">New offer</span>
+            </div>
+            <p class="sub">Type in any offer — real or hypothetical. Sample numbers are filled in; equity counts at its yearly value, and a sign-on is spread over the years you'd stay.</p>
+            <div class="fields">
+              <div class="field wide">
+                <label for="offerName">Company / role <span class="hint">(just a label)</span></label>
+                <input type="text" id="offerName" value="New offer" maxlength="48" style="font-family: inherit;" />
+              </div>
+              <div class="field">
+                <label for="offerBase">Base salary</label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerBase" value="120000" min="0" step="1000" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="offerBonusPct">Target bonus <span class="hint">(% of base)</span></label>
+                <div class="input-wrap"><input class="has-suffix" type="number" id="offerBonusPct" value="10" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
+              </div>
+              <div class="field">
+                <label for="offerEquity">Equity / RSUs <span class="hint">(per year)</span></label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="offerOther">Other comp <span class="hint">(per year)</span></label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerOther" value="0" min="0" step="500" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="offerSignon">Sign-on bonus</label>
+                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerSignon" value="0" min="0" step="1000" inputmode="numeric" /></div>
+              </div>
+              <div class="field">
+                <label for="offerTenure">Years you'd stay</label>
+                <input type="number" id="offerTenure" value="4" min="1" max="40" step="1" inputmode="numeric" />
+              </div>
+            </div>
+            <hr class="divider" />
+            <p class="section-label">The schedule it demands</p>
+            <div class="fields">
+              <div class="field wide">
+                <label for="offerHours">Hours per day — <span class="mono" id="offerHoursEcho">10</span></label>
+                <input type="range" id="offerHoursRange" min="2" max="12" step="0.5" value="10" aria-hidden="true" tabindex="-1" />
+                <input type="number" id="offerHours" value="10" min="0" max="24" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="offerDays">Days per week</label>
+                <input type="number" id="offerDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="offerWeeksOff">Weeks off / year</label>
+                <input type="number" id="offerWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="offerCommute">Commute <span class="hint">(hrs/week)</span></label>
+                <input type="number" id="offerCommute" value="1" min="0" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <p class="hint" style="margin: 6px 0 0;">Hybrid? A 1-hr round trip, 2 days a week = 2 hrs/week of unpaid time. Count it.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-results">
+          <section class="panel" aria-labelledby="lifeHead">
+            <div class="panel-head"><h3 id="lifeHead">Hours of life vs. hours of work</h3></div>
+            <p class="sub">Your whole waking year — <span class="mono" id="lifeWaking">5,840</span> hours — split three ways. Work is what you sell; upkeep is spoken for; the rest is actually yours.</p>
+            <div class="life-legend" aria-hidden="true">
+              <span><span class="sw sw-work"></span>Work + commute</span>
+              <span><span class="sw sw-maint"></span>Life upkeep</span>
+              <span><span class="sw sw-yours"></span>Actually yours</span>
+            </div>
+            <div class="life-row">
+              <div class="life-row-head"><span class="who" id="lifeWhoNow">Current role</span><span class="sold" id="lifeSoldNow"></span></div>
+              <div class="life-track" role="img" id="lifeTrackNow" aria-label="">
+                <div class="seg seg-work-now" id="segWorkNow"><span id="segWorkNowPct"></span></div>
+                <div class="seg seg-maint" id="segMaintNow"><span id="segMaintNowPct"></span></div>
+                <div class="seg seg-yours" id="segYoursNow"><span id="segYoursNowPct"></span></div>
+              </div>
+              <p class="life-caption" id="lifeCaptionNow"></p>
+            </div>
+            <div class="life-row">
+              <div class="life-row-head"><span class="who" id="lifeWhoOffer">Offer</span><span class="sold" id="lifeSoldOffer"></span></div>
+              <div class="life-track" role="img" id="lifeTrackOffer" aria-label="">
+                <div class="seg seg-work-offer" id="segWorkOffer"><span id="segWorkOfferPct"></span></div>
+                <div class="seg seg-maint" id="segMaintOffer"><span id="segMaintOfferPct"></span></div>
+                <div class="seg seg-yours" id="segYoursOffer"><span id="segYoursOfferPct"></span></div>
+              </div>
+              <p class="life-caption" id="lifeCaptionOffer"></p>
+            </div>
+            <p class="life-trade" id="lifeTrade"></p>
+            <p class="buyback-line" id="buybackLine"></p>
+          </section>
+
+          <section class="panel" aria-labelledby="rateHead">
+            <div class="panel-head"><h3 id="rateHead">Effective hourly rate</h3></div>
+            <p class="sub">Total yearly comp ÷ total yearly hours — work plus commute.</p>
+            <div class="rate-cards">
+              <div class="rate-card now">
+                <p class="who" id="nowWho">Current role</p>
+                <div class="rate" id="nowRate">$0<small>/hr</small></div>
+                <dl>
+                  <div><dt>Total comp</dt><dd id="nowTotal">$0</dd></div>
+                  <div><dt>Hours / year</dt><dd id="nowHoursYr">0</dd></div>
+                  <div><dt>Hours / week</dt><dd id="nowHoursWk">0</dd></div>
+                </dl>
+              </div>
+              <div class="rate-card offer">
+                <p class="who" id="offerWho">Offer</p>
+                <div class="rate" id="offerRate">$0<small>/hr</small></div>
+                <dl>
+                  <div><dt>Total comp</dt><dd id="offerTotal">$0</dd></div>
+                  <div><dt>Hours / year</dt><dd id="offerHoursYr">0</dd></div>
+                  <div><dt>Hours / week</dt><dd id="offerHoursWk">0</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="bars" aria-hidden="true">
+              <div class="bar-row"><span class="blabel" id="barLabelNow">Now</span><div class="bar-track"><div class="bar-fill now" id="barNow" style="width:0%"></div></div><span class="bval" id="barNowVal"></span></div>
+              <div class="bar-row"><span class="blabel" id="barLabelOffer">Offer</span><div class="bar-track"><div class="bar-fill offer" id="barOffer" style="width:0%"></div></div><span class="bval" id="barOfferVal"></span></div>
+            </div>
+            <div class="tiles">
+              <div class="tile">
+                <p class="t-label">Total comp difference</p>
+                <div class="t-value" id="tileCompDelta">—</div>
+                <div class="t-note" id="tileCompNote"></div>
+              </div>
+              <div class="tile">
+                <p class="t-label">Hourly rate difference</p>
+                <div class="t-value" id="tileRateDelta">—</div>
+                <div class="t-note" id="tileRateNote"></div>
+              </div>
+              <div class="tile">
+                <p class="t-label">Extra hours per year</p>
+                <div class="t-value" id="tileHoursDelta">—</div>
+                <div class="t-note" id="tileHoursNote"></div>
+              </div>
+              <div class="tile">
+                <p class="t-label">What the extra hours pay</p>
+                <div class="t-value" id="tileMarginal">—</div>
+                <div class="t-note" id="tileMarginalNote"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="beHead">
+            <div class="panel-head"><h3 id="beHead">What it would take</h3></div>
+            <p class="sub">The two numbers to carry into a negotiation.</p>
+            <div class="breakeven-grid">
+              <div>
+                <p class="be-label">Base salary that ties your current rate</p>
+                <div class="big-figure" id="beBase">$0</div>
+                <p class="be-note" id="beBaseNote"></p>
+              </div>
+              <div>
+                <p class="be-label">This offer, at your current schedule</p>
+                <div class="big-figure" id="beRestated">$0<span style="font-size:1rem;color:var(--ink-faint)">/yr</span></div>
+                <p class="be-note" id="beRestatedNote"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="takeHead">
+            <div class="panel-head"><h3 id="takeHead">The time math</h3></div>
+            <p class="takeaway" id="takeTime"></p>
+            <p class="takeaway" id="takeMoney"></p>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel scenarios" aria-labelledby="scHead">
+        <div class="panel-head"><h3 id="scHead">Scenario check</h3></div>
+        <p class="sub">Common shapes of offer, priced against your current role above — in dollars per hour, and in share of your waking life. Scenarios use your entered weeks off and commute.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Scenario</th>
+              <th scope="col" class="num">Total comp</th>
+              <th scope="col" class="num">Hours / yr</th>
+              <th scope="col" class="num">Waking life</th>
+              <th scope="col" class="num">$/hr</th>
+              <th scope="col" class="num">vs. now</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioBody"></tbody>
+        </table>
+      </section>
+
+      <footer>
+        <p class="fineprint">Gross pay only — no taxes, benefits value, or equity risk. Equity is counted at face value per year; a sign-on is spread evenly over the years you'd stay. Hours include commute time when you enter it. The waking year is 365 days minus your sleep; “actually yours” also subtracts your life-upkeep estimate — both are yours to adjust above. Nothing you type here leaves your browser — no tracking, no storage, no external requests.</p>
+        <button class="copy-btn" id="copyBtn" type="button">Copy summary</button>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+        var usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        var num1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+        var num0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+        function val(id) {
+          var v = parseFloat($(id).value);
+          return isFinite(v) && v > 0 ? v : 0;
+        }
+        function weeksWorked(weeksOff) { return Math.max(0, 52 - weeksOff); }
+
+        function readRole(p) {
+          var base = val(p + "Base");
+          var bonus = base * val(p + "BonusPct") / 100;
+          var equity = val(p + "Equity");
+          var other = val(p + "Other");
+          var signonYr = 0;
+          if (p === "offer") {
+            var tenure = Math.max(1, val("offerTenure") || 1);
+            signonYr = val("offerSignon") / tenure;
+          }
+          var total = base + bonus + equity + other + signonYr;
+          var nonBase = bonus + equity + other + signonYr;
+          var wks = weeksWorked(val(p + "WeeksOff"));
+          var workHrs = val(p + "Hours") * val(p + "Days") * wks;
+          var commuteHrs = val(p + "Commute") * wks;
+          var hours = workHrs + commuteHrs;
+          var hrsPerWeek = wks > 0 ? hours / wks : 0;
+          return {
+            base: base, bonus: bonus, bonusPct: val(p + "BonusPct"), equity: equity, other: other, signonYr: signonYr,
+            total: total, nonBase: nonBase, hours: hours, workHrs: workHrs,
+            rate: hours > 0 ? total / hours : 0, hrsPerWeek: hrsPerWeek,
+            hoursPerDay: val(p + "Hours"), daysPerWeek: val(p + "Days"),
+            weeksOff: val(p + "WeeksOff"), commutePerWeek: val(p + "Commute"), weeksWorked: wks
+          };
+        }
+
+        function pct(x) { return (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%"; }
+        function sharePct(x) { return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
+        function signedUsd(x) { return (x >= 0 ? "+" : "−") + usd0.format(Math.abs(x)).replace("-", ""); }
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        /* What free time means to this person — in-memory only, never stored. */
+        var meaningPhrase = "your free time";
+
+        var lastSummary = "";
+
+        function render() {
+          var now = readRole("now");
+          var off = readRole("offer");
+          var name = ($("offerName").value || "The offer").trim() || "The offer";
+          var nowName = ($("nowName").value || "Current role").trim() || "Current role";
+
+          $("offerWho").textContent = name;
+          $("nowWho").textContent = nowName;
+          $("lifeWhoNow").textContent = nowName;
+          $("nowTag").textContent = nowName;
+          $("offerTag").textContent = name;
+          $("barLabelNow").textContent = nowName;
+          $("barLabelOffer").textContent = name;
+          $("offerHoursEcho").textContent = num1.format(val("offerHours"));
+
+          $("nowRate").innerHTML = usd2.format(now.rate) + "<small>/hr</small>";
+          $("nowTotal").textContent = usd0.format(now.total);
+          $("nowHoursYr").textContent = num0.format(now.hours);
+          $("nowHoursWk").textContent = num1.format(now.hrsPerWeek);
+          $("offerRate").innerHTML = usd2.format(off.rate) + "<small>/hr</small>";
+          $("offerTotal").textContent = usd0.format(off.total);
+          $("offerHoursYr").textContent = num0.format(off.hours);
+          $("offerHoursWk").textContent = num1.format(off.hrsPerWeek);
+
+          var maxRate = Math.max(now.rate, off.rate, 1);
+          $("barNow").style.width = (now.rate / maxRate * 100) + "%";
+          $("barOffer").style.width = (off.rate / maxRate * 100) + "%";
+          $("barNowVal").textContent = usd0.format(now.rate) + "/hr";
+          $("barOfferVal").textContent = usd0.format(off.rate) + "/hr";
+
+          var compDelta = off.total - now.total;
+          var rateDelta = off.rate - now.rate;
+          var rateDeltaPct = now.rate > 0 ? rateDelta / now.rate : 0;
+          var compDeltaPct = now.total > 0 ? compDelta / now.total : 0;
+          var hoursDelta = off.hours - now.hours;
+
+          /* ---------- Hours of life ---------- */
+          var sleep = Math.min(20, val("lifeSleep"));
+          var wakingPerDay = Math.max(1, 24 - sleep);
+          var wakingYr = wakingPerDay * 365;
+          var maintYr = Math.min(val("lifeMaint"), wakingPerDay) * 365;
+          var yoursNow = Math.max(0, wakingYr - maintYr - now.hours);
+          var yoursOffer = Math.max(0, wakingYr - maintYr - off.hours);
+          var soldNow = wakingYr > 0 ? now.hours / wakingYr : 0;
+          var soldOffer = wakingYr > 0 ? off.hours / wakingYr : 0;
+          var buyback = val("buyback");
+          var phrase = esc(meaningPhrase);
+
+          $("ledeWaking").textContent = num0.format(wakingYr);
+          $("lifeWaking").textContent = num0.format(wakingYr);
+          $("lifeWhoOffer").textContent = name;
+          $("lifeSoldNow").textContent = "sells " + sharePct(soldNow) + " of your waking life";
+          $("lifeSoldOffer").textContent = "sells " + sharePct(soldOffer) + " of your waking life";
+
+          function lifeBar(workHrs, yours, ids, label) {
+            var workPct = Math.min(100, wakingYr > 0 ? workHrs / wakingYr * 100 : 0);
+            var maintPct = Math.min(100 - workPct, wakingYr > 0 ? maintYr / wakingYr * 100 : 0);
+            var yoursPct = Math.max(0, 100 - workPct - maintPct);
+            $(ids[0]).style.width = workPct + "%";
+            $(ids[1]).style.width = maintPct + "%";
+            $(ids[2]).style.width = yoursPct + "%";
+            $(ids[0] + "Pct").textContent = workPct >= 7 ? sharePct(workPct / 100) : "";
+            $(ids[1] + "Pct").textContent = maintPct >= 7 ? sharePct(maintPct / 100) : "";
+            $(ids[2] + "Pct").textContent = yoursPct >= 7 ? sharePct(yoursPct / 100) + " yours" : "";
+            return label + ": " + num0.format(workHrs) + " work hours (" + sharePct(workPct / 100) +
+              " of waking life), " + num0.format(maintYr) + " upkeep hours, " +
+              num0.format(yours) + " hours actually yours.";
+          }
+          $("lifeTrackNow").setAttribute("aria-label",
+            lifeBar(now.hours, yoursNow, ["segWorkNow", "segMaintNow", "segYoursNow"], nowName));
+          $("lifeTrackOffer").setAttribute("aria-label",
+            lifeBar(off.hours, yoursOffer, ["segWorkOffer", "segMaintOffer", "segYoursOffer"], name));
+          $("lifeCaptionNow").innerHTML = "Work takes <strong>" + num0.format(now.hours) + " hrs</strong> — leaving <strong>" +
+            num0.format(yoursNow) + " hrs a year</strong> that are actually yours, about " +
+            num1.format(yoursNow / 365) + " a day for " + phrase + ".";
+          $("lifeCaptionOffer").innerHTML = "Work takes <strong>" + num0.format(off.hours) + " hrs</strong> — leaving <strong>" +
+            num0.format(yoursOffer) + " hrs a year</strong> that are actually yours, about " +
+            num1.format(yoursOffer / 365) + " a day for " + phrase + ".";
+
+          var lifeSentence = "";
+          if (hoursDelta > 0) {
+            var yoursShare = yoursNow > 0 ? hoursDelta / yoursNow : 0;
+            $("lifeTrade").innerHTML = "The trade, in life terms: <strong>" + num0.format(hoursDelta) +
+              " hours a year</strong> of " + phrase + " — " + num0.format(hoursDelta / wakingPerDay) +
+              " waking days, <strong>" + sharePct(yoursShare) + " of the time that's actually yours</strong>, " +
+              num0.format(hoursDelta * 10) + " hours over a decade" +
+              (compDelta > 0 ? " — in exchange for <strong>" + usd0.format(compDelta) + " a year</strong>." :
+                compDelta < 0 ? " — and you'd be paid <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> for giving them up." :
+                " — for no extra money at all.");
+            lifeSentence = " In life terms, you'd go from selling <strong>" + sharePct(soldNow) +
+              "</strong> of your waking year to <strong>" + sharePct(soldOffer) + "</strong> — giving up " +
+              num0.format(hoursDelta) + " hours a year of " + phrase + ", " + sharePct(yoursShare) +
+              " of the time that's actually yours.";
+          } else if (hoursDelta < 0) {
+            $("lifeTrade").innerHTML = "The gain, in life terms: <strong>" + num0.format(Math.abs(hoursDelta)) +
+              " hours a year back</strong> — " + num0.format(Math.abs(hoursDelta) / wakingPerDay) +
+              " waking days annually for " + phrase + ", " + num0.format(Math.abs(hoursDelta) * 10) +
+              " hours over a decade" +
+              (compDelta >= 0 ? ", and more money besides." :
+                ", bought with <strong>" + usd0.format(Math.abs(compDelta)) + " a year</strong> of pay.");
+            lifeSentence = " In life terms, you'd sell <strong>" + sharePct(soldOffer) +
+              "</strong> of your waking year instead of " + sharePct(soldNow) + " — " +
+              num0.format(Math.abs(hoursDelta)) + " hours a year back for " + phrase + ".";
+          } else {
+            $("lifeTrade").innerHTML = "Same hours either way: both roles sell <strong>" + sharePct(soldNow) +
+              "</strong> of your waking year, leaving <strong>" + num0.format(yoursNow) +
+              " hours a year</strong> for " + phrase + ". Only the money separates them.";
+            lifeSentence = " Either way you'd sell <strong>" + sharePct(soldNow) +
+              "</strong> of your waking year, so your time for " + phrase + " is untouched.";
+          }
+
+          if (hoursDelta > 0 && buyback > 0) {
+            var marginalRate = compDelta / hoursDelta;
+            if (marginalRate >= buyback) {
+              $("buybackLine").innerHTML = "Your price check: at your current <strong>" + usd0.format(buyback) +
+                "</strong> buy-back price, this offer pays <strong>" + usd2.format(marginalRate) +
+                "</strong> for each extra hour — at or above that price. By that valuation, the trade clears.";
+            } else {
+              $("buybackLine").innerHTML = "Your price check: at your current <strong>" + usd0.format(buyback) +
+                "</strong> buy-back price, this offer pays only <strong>" + usd2.format(Math.max(marginalRate, 0)) +
+                "</strong> for each extra hour — <strong>" + usd0.format(buyback - Math.max(marginalRate, 0)) +
+                " an hour below that price</strong> for " + phrase + ".";
+            }
+          } else if (hoursDelta < 0 && buyback > 0) {
+            $("buybackLine").innerHTML = "Your price check: at your <strong>" + usd0.format(buyback) +
+              "/hr</strong> buy-back price, the " + num0.format(Math.abs(hoursDelta)) + " hours a year you'd get back for " +
+              phrase + " are worth <strong>" + usd0.format(buyback * Math.abs(hoursDelta)) + " a year</strong> to you" +
+              (compDelta < 0 ? " — against " + usd0.format(Math.abs(compDelta)) + " of pay given up." : ".");
+          } else if (buyback > 0) {
+            $("buybackLine").innerHTML = "Your price check: no extra hours are being bought or sold here, so your current <strong>" +
+              usd0.format(buyback) + "/hr</strong> buy-back price for an hour of " + phrase + " isn't tested by this offer.";
+          } else {
+            $("buybackLine").textContent = "Set a buy-back price above and this line will hold the offer to it.";
+          }
+
+          var tc = $("tileCompDelta");
+          tc.textContent = signedUsd(compDelta);
+          tc.className = "t-value " + (compDelta > 0 ? "pos" : compDelta < 0 ? "neg" : "");
+          $("tileCompNote").textContent = pct(compDeltaPct) + " vs. " + nowName + " total comp";
+
+          var tr = $("tileRateDelta");
+          tr.textContent = (rateDelta >= 0 ? "+" : "−") + usd2.format(Math.abs(rateDelta)).replace("-", "") + "/hr";
+          tr.className = "t-value " + (rateDelta > 0 ? "pos" : rateDelta < 0 ? "neg" : "");
+          $("tileRateNote").textContent = pct(rateDeltaPct) + " vs. your current rate of " + usd2.format(now.rate) + "/hr";
+
+          var th = $("tileHoursDelta");
+          th.textContent = (hoursDelta >= 0 ? "+" : "−") + num0.format(Math.abs(hoursDelta)) + " hrs";
+          th.className = "t-value";
+          if (hoursDelta !== 0) {
+            var days8 = Math.abs(hoursDelta) / 8;
+            var weeks = Math.abs(hoursDelta) / (off.hrsPerWeek > 0 ? off.hrsPerWeek : 40);
+            $("tileHoursNote").textContent = "≈ " + num0.format(days8) + " extra 8-hour days, or " + num1.format(weeks) + " weeks at the offer's pace";
+          } else {
+            $("tileHoursNote").textContent = "Same time commitment as now";
+          }
+
+          var tm = $("tileMarginal"), tmNote = $("tileMarginalNote");
+          if (hoursDelta > 0 && compDelta !== 0) {
+            var marginal = compDelta / hoursDelta;
+            tm.textContent = usd2.format(marginal) + "/hr";
+            tm.className = "t-value " + (marginal >= now.rate ? "pos" : "neg");
+            tmNote.textContent = marginal >= now.rate
+              ? "The extra hours pay at or above your current rate — a genuinely good trade."
+              : "Every extra hour is bought at " + usd2.format(marginal) + " — below the " + usd2.format(now.rate) + " your hours earn now.";
+          } else if (hoursDelta < 0) {
+            tm.textContent = "Fewer hours";
+            tm.className = "t-value pos";
+            tmNote.textContent = name + " asks for less time than " + nowName + " does.";
+          } else if (hoursDelta > 0) {
+            tm.textContent = "$0.00/hr";
+            tm.className = "t-value neg";
+            tmNote.textContent = "More hours for the same money — the extra time pays nothing.";
+          } else {
+            tm.textContent = "—";
+            tm.className = "t-value";
+            tmNote.textContent = "Same hours as now; the rate difference is the whole story.";
+          }
+
+          /* Break-even: bonus is a % of base, so it scales with the base we're solving for.
+             Solve: base * (1 + bonusPct) + fixedNonBase = now.rate * off.hours */
+          var fixedNonBase = off.equity + off.other + off.signonYr;
+          var beBase = Math.max(0, (now.rate * off.hours - fixedNonBase) / (1 + off.bonusPct / 100));
+          $("beBase").textContent = usd0.format(beBase);
+          $("beBaseNote").textContent = "At " + name + "'s schedule (" + num0.format(off.hours) + " hrs/yr) and its bonus/equity, base would need to be " +
+            usd0.format(beBase) + " to match your current " + usd2.format(now.rate) + "/hr. It's offering " + usd0.format(off.base) + " — a gap of " + usd0.format(Math.abs(beBase - off.base)) + (beBase > off.base ? " short." : " above the line.");
+
+          var restated = off.rate * now.hours;
+          $("beRestated").innerHTML = usd0.format(restated) + "<span style=\"font-size:1rem;color:var(--ink-faint)\">/yr</span>";
+          $("beRestatedNote").textContent = "If " + name + " paid its " + usd2.format(off.rate) + "/hr rate for only your current " + num0.format(now.hours) + " hrs/yr, the job would be worth " + usd0.format(restated) + " a year — " + usd0.format(Math.abs(now.total - restated)) + (restated < now.total ? " less than " + nowName + " pays you for the same hours." : " more than " + nowName + " pays you for the same hours.");
+
+          /* Time math */
+          if (hoursDelta > 0) {
+            var decade = hoursDelta * 10;
+            $("takeTime").innerHTML = "The time cost: <strong>" + num0.format(hoursDelta) + " extra hours a year</strong> — that's " +
+              num0.format(hoursDelta / wakingPerDay) + " waking days of " + phrase + " annually, and <strong>" + num0.format(decade) + " hours over a decade</strong>, roughly " +
+              num1.format(decade / (off.hrsPerWeek > 0 ? off.hrsPerWeek : 40)) + " extra working weeks at the offer's pace. A year of evenings at this stage of life can't be bought back later at any price.";
+          } else if (hoursDelta < 0) {
+            $("takeTime").innerHTML = "The time win: <strong>" + num0.format(Math.abs(hoursDelta)) + " hours back a year</strong> versus " + nowName + " — " +
+              num0.format(Math.abs(hoursDelta) / wakingPerDay) + " waking days annually for " + phrase + ", time no raise has to buy back.";
+          } else {
+            $("takeTime").innerHTML = "No time difference: both roles ask for <strong>" + num0.format(now.hours) + " hours a year</strong>, so this is a pure pay comparison.";
+          }
+          if (compDelta > 0 && hoursDelta > 0) {
+            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(compDelta) + " more per year</strong> is real money. The question is whether selling " +
+              num0.format(hoursDelta) + " hours of " + phrase + " at <strong>" + usd2.format(compDelta / hoursDelta) + "/hr</strong> beats what those hours are worth to you — your current job values them at " + usd2.format(now.rate) + "/hr, and your buy-back price is " + usd0.format(buyback) + ".";
+          } else if (compDelta > 0) {
+            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(compDelta) + " more per year</strong> without giving up more time. On money vs. time, that's strictly better.";
+          } else if (compDelta < 0) {
+            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(Math.abs(compDelta)) + " less per year</strong> than " + nowName + ". It would have to win on something this calculator can't see — equity upside, the team, the work itself.";
+          } else {
+            $("takeMoney").innerHTML = "The money side: identical total comp. Only the hours separate the two.";
+          }
+
+          /* Verdict */
+          var v = $("verdict"), stamp = $("verdictStamp"), title = $("verdictTitle"), body = $("verdictBody");
+          if (compDelta >= 0 && rateDelta >= 0 && (compDelta > 0 || rateDelta > 0)) {
+            v.className = "verdict win"; stamp.textContent = "Beats it";
+            title.textContent = name + " beats " + nowName + " on money and on time value.";
+            body.innerHTML = "More total pay (<strong>" + usd0.format(off.total) + "</strong> vs. " + usd0.format(now.total) + ") <em>and</em> a better rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr). This is the rare offer that clears both bars.";
+          } else if (compDelta > 0 && rateDelta < 0) {
+            v.className = "verdict trade"; stamp.textContent = "A trade, not a raise";
+            title.textContent = "More money — but your hours get cheaper.";
+            body.innerHTML = name + " pays <strong>" + usd0.format(compDelta) + " more</strong> a year, but the rate drops from " + usd2.format(now.rate) + "/hr to <strong>" + usd2.format(off.rate) + "/hr</strong> (" + pct(rateDeltaPct) + "). You're not getting a raise so much as selling " + num0.format(hoursDelta) + " extra hours at " + usd2.format(compDelta / Math.max(hoursDelta, 1)) + " each. To truly match your current rate at that schedule, base would need to be <strong>" + usd0.format(beBase) + "</strong>.";
+          } else if (compDelta < 0 && rateDelta > 0) {
+            v.className = "verdict trade"; stamp.textContent = "Better rate, less money";
+            title.textContent = "Your time is worth more there — there's just less of it sold.";
+            body.innerHTML = name + " pays a better rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr) but <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> total per year. Worth it only if the freed hours or the work itself are the point.";
+          } else if (compDelta === 0 && rateDelta === 0) {
+            v.className = "verdict trade"; stamp.textContent = "Dead even";
+            title.textContent = "A wash on money and time.";
+            body.innerHTML = "Same total comp, same rate, same hours. The decision has to come from outside the numbers.";
+          } else {
+            v.className = "verdict lose"; stamp.textContent = "Worse on both";
+            title.textContent = name + " loses on money and on time.";
+            body.innerHTML = "Less total pay (<strong>" + usd0.format(off.total) + "</strong> vs. " + usd0.format(now.total) + ") at a worse rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr)" + (hoursDelta > 0 ? ", while asking for " + num0.format(hoursDelta) + " more hours a year" : "") + ". On money vs. time alone, there's nothing here.";
+          }
+
+          body.innerHTML += lifeSentence;
+
+          renderScenarios(now, off, name, nowName, wakingYr, beBase);
+
+          lastSummary =
+            "True Work Life Calculator — " + name + " vs. " + nowName + "\n" +
+            nowName + ": " + usd0.format(now.total) + "/yr, " + num0.format(now.hours) + " hrs/yr = " + usd2.format(now.rate) + "/hr\n" +
+            name + ": " + usd0.format(off.total) + "/yr, " + num0.format(off.hours) + " hrs/yr = " + usd2.format(off.rate) + "/hr\n" +
+            "Total comp: " + signedUsd(compDelta) + " (" + pct(compDeltaPct) + ") · Rate: " + pct(rateDeltaPct) + " · Hours: " + (hoursDelta >= 0 ? "+" : "−") + num0.format(Math.abs(hoursDelta)) + "/yr\n" +
+            "Waking life sold: " + sharePct(soldNow) + " now → " + sharePct(soldOffer) + " at the offer (of " + num0.format(wakingYr) + " waking hrs/yr); time actually mine: " + num0.format(yoursNow) + " → " + num0.format(yoursOffer) + " hrs/yr for " + meaningPhrase + "\n" +
+            (hoursDelta > 0 && buyback > 0
+              ? "My buy-back price for an hour: " + usd0.format(buyback) + " · offer pays " + usd2.format(Math.max(compDelta / hoursDelta, 0)) + " per extra hour\n"
+              : "") +
+            "Base needed at the offer's schedule to match my current rate: " + usd0.format(beBase);
+        }
+
+        function scenarioRow(label, desc, total, hours, nowRate, highlight, wakingYr) {
+          var rate = hours > 0 ? total / hours : 0;
+          var d = nowRate > 0 ? (rate - nowRate) / nowRate : 0;
+          var pillCls = d > 0.005 ? "up" : d < -0.005 ? "down" : "flat";
+          var tr = document.createElement("tr");
+          if (highlight) tr.className = "hl";
+          tr.innerHTML =
+            "<td class=\"sc-cell\"><span class=\"sc-name\"></span><span class=\"sc-desc\"></span></td>" +
+            "<td class=\"num\" data-label=\"Total comp\">" + usd0.format(total) + "</td>" +
+            "<td class=\"num\" data-label=\"Hours / yr\">" + num0.format(hours) + "</td>" +
+            "<td class=\"num\" data-label=\"Waking life\">" + sharePct(wakingYr > 0 ? hours / wakingYr : 0) + "</td>" +
+            "<td class=\"num\" data-label=\"$/hr\">" + usd2.format(rate) + "</td>" +
+            "<td class=\"num\" data-label=\"vs. now\"><span class=\"pill " + pillCls + "\">" + pct(d) + "</span></td>";
+          tr.querySelector(".sc-name").textContent = label;
+          tr.querySelector(".sc-desc").textContent = desc;
+          return tr;
+        }
+
+        function renderScenarios(now, off, name, nowName, wakingYr, beBase) {
+          var body = $("scenarioBody");
+          body.innerHTML = "";
+          /* Scenario schedules keep your days/week, weeks off, and commute;
+             only the hours per day (and pay) move. */
+          var sched = function (hrsPerDay) {
+            return Math.max(0, hrsPerDay) * now.daysPerWeek * now.weeksWorked +
+              now.commutePerWeek * now.weeksWorked;
+          };
+          var desc = function (hrsPerDay) {
+            return num1.format(hrsPerDay) + " hrs/day · your weeks off & commute";
+          };
+          body.appendChild(scenarioRow(name + " (your numbers above)", usd0.format(off.base) + " base · " + num1.format(val("offerHours")) + " hrs/day", off.total, off.hours, now.rate, true, wakingYr));
+          body.appendChild(scenarioRow("+10% total comp, +1 hr/day", desc(now.hoursPerDay + 1), now.total * 1.10, sched(now.hoursPerDay + 1), now.rate, false, wakingYr));
+          body.appendChild(scenarioRow("+25% total comp, +2 hrs/day", desc(now.hoursPerDay + 2), now.total * 1.25, sched(now.hoursPerDay + 2), now.rate, false, wakingYr));
+          if (now.hoursPerDay - 1 >= 0.5) {
+            body.appendChild(scenarioRow("Same pay, 1 hr/day fewer", desc(now.hoursPerDay - 1), now.total, sched(now.hoursPerDay - 1), now.rate, false, wakingYr));
+          }
+          if (now.hoursPerDay - 2 >= 0.5) {
+            body.appendChild(scenarioRow("Same pay, 2 hrs/day fewer", desc(now.hoursPerDay - 2), now.total, sched(now.hoursPerDay - 2), now.rate, false, wakingYr));
+          }
+          body.appendChild(scenarioRow("Break-even base at the offer's schedule",
+            "Base of " + usd0.format(beBase) + " (with " + name + "'s bonus/equity) ties your current rate",
+            now.rate * off.hours, off.hours, now.rate, false, wakingYr));
+        }
+
+        var ids = ["nowName","nowBase","nowBonusPct","nowEquity","nowOther","nowHours","nowDays","nowWeeksOff","nowCommute",
+                   "offerName","offerBase","offerBonusPct","offerEquity","offerOther","offerSignon","offerTenure",
+                   "offerHours","offerDays","offerWeeksOff","offerCommute",
+                   "buyback","lifeSleep","lifeMaint"];
+        ids.forEach(function (id) {
+          $(id).addEventListener("input", render);
+          $(id).addEventListener("change", render);
+        });
+        $("offerHoursRange").addEventListener("input", function () {
+          $("offerHours").value = this.value;
+          render();
+        });
+        $("offerHours").addEventListener("input", function () {
+          var v = parseFloat(this.value);
+          if (isFinite(v)) $("offerHoursRange").value = Math.min(12, Math.max(2, v));
+        });
+        $("buybackRange").addEventListener("input", function () {
+          $("buyback").value = this.value;
+          render();
+        });
+        $("buyback").addEventListener("input", function () {
+          var v = parseFloat(this.value);
+          if (isFinite(v)) $("buybackRange").value = Math.min(400, Math.max(0, v));
+        });
+
+        var chips = document.querySelectorAll(".chip");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var wasPressed = chip.getAttribute("aria-pressed") === "true";
+            chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+            if (wasPressed) {
+              meaningPhrase = "your free time";
+            } else {
+              chip.setAttribute("aria-pressed", "true");
+              meaningPhrase = chip.getAttribute("data-phrase");
+              $("meaningCustom").value = "";
+            }
+            render();
+          });
+        });
+        $("meaningCustom").addEventListener("input", function () {
+          var v = this.value.trim();
+          chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          meaningPhrase = v || "your free time";
+          render();
+        });
+
+        $("copyBtn").addEventListener("click", function () {
+          var btn = this;
+          function done() {
+            btn.textContent = "Copied ✓";
+            setTimeout(function () { btn.textContent = "Copy summary"; }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastSummary).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = lastSummary;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
