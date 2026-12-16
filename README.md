@@ -1,5 +1,7 @@
 # True Work Life Calculator
 
+**Try it live: [trueworklifecalculator.pages.dev](https://trueworklifecalculator.pages.dev/)**
+
 A bigger paycheck can still be a pay cut — because money is renewable and hours aren't.
 
 The True Work Life Calculator compares your current role against a job offer in **hours of life vs. hours of work**, not just dollars. You get roughly 5,840 waking hours a year. Every job buys some share of them. This tool shows how much, what it pays for them, and what the trade really costs — in the terms that matter to you.
