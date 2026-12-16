@@ -262,6 +262,9 @@
       .rate-card dl div { display: flex; justify-content: space-between; gap: 10px; font-size: .86rem; }
       .rate-card dt { color: var(--ink-faint); }
       .rate-card dd { margin: 0; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 500; }
+      .rate-card dl div.paycheck { align-items: baseline; border-top: 1px dashed var(--line-strong); border-bottom: 1px dashed var(--line-strong); padding: 7px 0; margin: 2px 0; }
+      .rate-card dl div.paycheck dt { color: var(--ink); font-weight: 700; }
+      .rate-card dl div.paycheck dd { font-size: 1.12rem; font-weight: 700; }
 
       .bars { margin-top: 18px; display: grid; gap: 10px; }
       .bar-row { display: grid; grid-template-columns: 86px 1fr 74px; align-items: center; gap: 10px; font-size: .82rem; }
@@ -316,6 +319,34 @@
       .copy-btn:active { transform: translateY(1px); }
       .copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+      /* ---------- Tax controls ---------- */
+      select {
+        width: 100%; font: inherit; font-size: .95rem;
+        padding: 9px 10px; min-height: 42px;
+        border: 1px solid var(--line-strong); border-radius: 8px;
+        background: var(--panel-2); color: var(--ink);
+      }
+      select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+      .taxbar {
+        margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 14px 22px;
+      }
+      .taxbar .tb-label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+      .seg-toggle { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 999px; overflow: hidden; }
+      .seg-toggle button {
+        font-family: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+        padding: 8px 16px; min-height: 40px; border: none; background: var(--panel); color: var(--ink-soft);
+      }
+      .seg-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+      .seg-toggle button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+      .taxbar .tb-note { color: var(--ink-faint); font-size: .84rem; margin-left: auto; }
+      .rate-card .taxbreak {
+        margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-strong);
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: .79rem; color: var(--ink-faint); line-height: 1.55;
+      }
+
       @media (max-width: 860px) {
         .ask-grid { grid-template-columns: 1fr; }
         .inputs-grid { grid-template-columns: 1fr; }
@@ -339,6 +370,7 @@
         td::before { content: attr(data-label); font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
         td.sc-cell { display: block; }
         td.sc-cell::before { content: none; }
+        .taxbar .tb-note { margin-left: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
         .bar-fill, .life-track .seg, .verdict, .verdict .stamp, .verdict h2 { transition: none; }
@@ -352,6 +384,15 @@
         <p class="lede">Money is renewable, hours aren't. You get ~<strong><span id="ledeWaking">5,840</span> waking hours a year</strong> — see how much of them each job buys, and at what price. Samples below; use your numbers.</p>
       </header>
 
+      <div class="taxbar">
+        <span class="tb-label" id="filingLabel">Filing status</span>
+        <div class="seg-toggle" role="group" aria-labelledby="filingLabel">
+          <button type="button" id="fileSingle" aria-pressed="true">Single</button>
+          <button type="button" id="fileJoint" aria-pressed="false">Married filing jointly</button>
+        </div>
+        <span class="tb-note">2026 tax estimate — pick each job's state below; results are take-home.</span>
+      </div>
+
       <div class="inputs-grid">
         <section class="panel" aria-labelledby="nowHead">
           <div class="panel-head">
@@ -363,6 +404,10 @@
             <div class="field wide">
               <label for="nowName">Company / role <span class="hint">(just a label)</span></label>
               <input type="text" id="nowName" value="your current job" maxlength="48" style="font-family: inherit;" />
+            </div>
+            <div class="field wide">
+              <label for="nowState">State <span class="hint">(where you live)</span></label>
+              <select id="nowState"></select>
             </div>
             <div class="field">
               <label for="nowBase">Base salary</label>
@@ -414,6 +459,10 @@
             <div class="field wide">
               <label for="offerName">Company / role <span class="hint">(just a label)</span></label>
               <input type="text" id="offerName" value="New offer" maxlength="48" style="font-family: inherit;" />
+            </div>
+            <div class="field wide">
+              <label for="offerState">State <span class="hint">(where you'd live)</span></label>
+              <select id="offerState"></select>
             </div>
             <div class="field">
               <label for="offerBase">Base salary</label>
@@ -548,26 +597,32 @@
         </section>
 
         <section class="panel" aria-labelledby="rateHead">
-          <div class="panel-head"><h3 id="rateHead">Effective hourly rate</h3></div>
-          <p class="sub">Total comp ÷ total hours, commute included.</p>
+          <div class="panel-head"><h3 id="rateHead">After-tax hourly rate</h3></div>
+          <p class="sub">Take-home ÷ total hours, commute included. Gross shown for negotiation.</p>
           <div class="rate-cards">
             <div class="rate-card now">
               <p class="who" id="nowWho">Your current job</p>
               <div class="rate" id="nowRate">$0<small>/hr</small></div>
               <dl>
-                <div><dt>Total comp</dt><dd id="nowTotal">$0</dd></div>
+                <div class="paycheck"><dt>Bi-weekly take-home</dt><dd id="nowPaycheck">$0</dd></div>
+                <div><dt>Take-home / yr</dt><dd id="nowNet">$0</dd></div>
+                <div><dt>Gross comp</dt><dd id="nowTotal">$0</dd></div>
                 <div><dt>Hours / year</dt><dd id="nowHoursYr">0</dd></div>
                 <div><dt>Hours / week</dt><dd id="nowHoursWk">0</dd></div>
               </dl>
+              <div class="taxbreak" id="nowTaxBreak"></div>
             </div>
             <div class="rate-card offer">
               <p class="who" id="offerWho">Offer</p>
               <div class="rate" id="offerRate">$0<small>/hr</small></div>
               <dl>
-                <div><dt>Total comp</dt><dd id="offerTotal">$0</dd></div>
+                <div class="paycheck"><dt>Bi-weekly take-home</dt><dd id="offerPaycheck">$0</dd></div>
+                <div><dt>Take-home / yr</dt><dd id="offerNet">$0</dd></div>
+                <div><dt>Gross comp</dt><dd id="offerTotal">$0</dd></div>
                 <div><dt>Hours / year</dt><dd id="offerHoursYr">0</dd></div>
                 <div><dt>Hours / week</dt><dd id="offerHoursWk">0</dd></div>
               </dl>
+              <div class="taxbreak" id="offerTaxBreak"></div>
             </div>
           </div>
           <div class="bars" aria-hidden="true">
@@ -576,7 +631,7 @@
           </div>
           <div class="tiles">
             <div class="tile">
-              <p class="t-label">Total comp difference</p>
+              <p class="t-label">Take-home difference</p>
               <div class="t-value" id="tileCompDelta">—</div>
               <div class="t-note" id="tileCompNote"></div>
             </div>
@@ -591,7 +646,7 @@
               <div class="t-note" id="tileHoursNote"></div>
             </div>
             <div class="tile">
-              <p class="t-label">What the extra hours pay</p>
+              <p class="t-label">What the extra hours pay (after tax)</p>
               <div class="t-value" id="tileMarginal">—</div>
               <div class="t-note" id="tileMarginalNote"></div>
             </div>
@@ -602,12 +657,12 @@
           <div class="panel-head"><h3 id="beHead">What it would take</h3></div>
           <div class="breakeven-grid">
             <div>
-              <p class="be-label">Base salary that ties your current rate</p>
+              <p class="be-label">Gross base salary that ties your current take-home rate</p>
               <div class="big-figure" id="beBase">$0</div>
               <p class="be-note" id="beBaseNote"></p>
             </div>
             <div>
-              <p class="be-label">This offer, at your current schedule</p>
+              <p class="be-label">This offer's take-home, at your current schedule</p>
               <div class="big-figure" id="beRestated">$0<span style="font-size:1rem;color:var(--ink-faint)">/yr</span></div>
               <p class="be-note" id="beRestatedNote"></p>
             </div>
@@ -623,12 +678,12 @@
 
       <section class="panel scenarios" aria-labelledby="scHead">
         <div class="panel-head"><h3 id="scHead">Scenario check</h3></div>
-        <p class="sub">Vs. your current job, using your weeks off &amp; commute.</p>
+        <p class="sub">Take-home after tax in the offer's state; your weeks off &amp; commute.</p>
         <table>
           <thead>
             <tr>
               <th scope="col">Scenario</th>
-              <th scope="col" class="num">Total comp</th>
+              <th scope="col" class="num">Take-home</th>
               <th scope="col" class="num">Hours / yr</th>
               <th scope="col" class="num">Waking life</th>
               <th scope="col" class="num">$/hr</th>
@@ -640,7 +695,7 @@
       </section>
 
       <footer>
-        <p class="fineprint">Gross pay only. Equity at face value; sign-on spread evenly. Nothing you type leaves your browser.</p>
+        <p class="fineprint">2026 tax estimate only — not tax advice. Standard deduction; before 401(k), benefits &amp; pre-tax deductions; city/local taxes (e.g. NYC) not included. Bonus, equity &amp; sign-on taxed as ordinary income; sign-on spread evenly. Married filing jointly assumes this is the household's only income. Nothing you type leaves your browser.</p>
         <button class="copy-btn" id="copyBtn" type="button">Copy summary</button>
       </footer>
     </div>
@@ -658,6 +713,162 @@
           return isFinite(v) && v > 0 ? v : 0;
         }
         function weeksWorked(weeksOff) { return Math.max(0, 52 - weeksOff); }
+
+
+        /* ---------- 2026 income-tax estimate ----------
+           Federal: IRS Rev. Proc. 2025-32 brackets + standard deduction.
+           FICA: 6.2% Social Security to $184,500 wage base; 1.45% Medicare
+           + 0.9% over $200k single / $250k MFJ.
+           State: Tax Foundation 2026 brackets/deductions/exemptions (Jan 1, 2026)
+           plus later 2026 law changes (AR, GA, HI, ME, SC, UT, WV, AZ conformity).
+           d = standard deduction [single, MFJ]; x = personal-exemption deduction;
+           c = exemption credit; b = brackets [threshold, rate] single;
+           m = MFJ brackets when different; sp = state-specific adjustment.
+           No b = no tax on wages. Estimate only; see fineprint. */
+        var FED = {
+          std: [16100, 32200],
+          b: [[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],
+          m: [[0,.10],[24800,.12],[100800,.22],[211400,.24],[403550,.32],[512450,.35],[768700,.37]]
+        };
+        var STATES = {
+          AL:{n:"Alabama",d:[3000,7500],x:[1500,3000],sp:"AL",b:[[0,.02],[500,.04],[3000,.05]],m:[[0,.02],[1000,.04],[6000,.05]]},
+          AK:{n:"Alaska"},
+          AZ:{n:"Arizona",d:[16100,32200],b:[[0,.025]]},
+          AR:{n:"Arkansas",d:[2470,4940],c:[29,58],sp:"AR",b:[[0,0],[5600,.02],[11200,.03],[16000,.034],[26400,.037]]},
+          CA:{n:"California",d:[5540,11080],c:[153,306],sp:"CA",b:[[0,.01],[11079,.02],[26264,.04],[41452,.06],[57542,.08],[72724,.093],[371479,.103],[445771,.113],[742953,.123],[1000000,.133]],m:[[0,.01],[22158,.02],[52528,.04],[82904,.06],[115084,.08],[145448,.093],[742958,.103],[891542,.113],[1000000,.123],[1485906,.133]]},
+          CO:{n:"Colorado",d:[16100,32200],b:[[0,.044]]},
+          CT:{n:"Connecticut",x:[15000,24000],sp:"CT",b:[[0,.02],[10000,.045],[50000,.055],[100000,.06],[200000,.065],[250000,.069],[500000,.0699]],m:[[0,.02],[20000,.045],[100000,.055],[200000,.06],[400000,.065],[500000,.069],[1000000,.0699]]},
+          DE:{n:"Delaware",d:[3250,6500],c:[110,220],b:[[2000,.022],[5000,.039],[10000,.048],[20000,.052],[25000,.0555],[60000,.066]]},
+          DC:{n:"District of Columbia",d:[16100,32200],b:[[0,.04],[10000,.06],[40000,.065],[60000,.085],[250000,.0925],[500000,.0975],[1000000,.1075]]},
+          FL:{n:"Florida"},
+          GA:{n:"Georgia",d:[15000,30000],b:[[0,.0499]]},
+          HI:{n:"Hawaii",d:[8000,16000],x:[1144,2288],b:[[0,.014],[9600,.032],[14400,.055],[19200,.064],[24000,.068],[36000,.072],[48000,.076],[125000,.079],[175000,.0825],[225000,.09],[275000,.10],[325000,.11]],m:[[0,.014],[19200,.032],[28800,.055],[38400,.064],[48000,.068],[72000,.072],[96000,.076],[250000,.079],[350000,.0825],[450000,.09],[550000,.10],[650000,.11]]},
+          ID:{n:"Idaho",d:[16100,32200],b:[[4811,.053]],m:[[9622,.053]]},
+          IL:{n:"Illinois",x:[2925,5850],sp:"IL",b:[[0,.0495]]},
+          IN:{n:"Indiana",x:[1000,2000],b:[[0,.0295]]},
+          IA:{n:"Iowa",d:[16100,32200],c:[40,80],b:[[0,.038]]},
+          KS:{n:"Kansas",d:[3605,8240],x:[9160,18320],b:[[0,.052],[23000,.0558]],m:[[0,.052],[46000,.0558]]},
+          KY:{n:"Kentucky",d:[3360,3360],b:[[0,.035]]},
+          LA:{n:"Louisiana",d:[12875,25750],b:[[0,.03]]},
+          ME:{n:"Maine",d:[15700,31400],x:[5300,10600],sp:"ME",b:[[0,.058],[27400,.0675],[64850,.0715],[1000000,.0915]],m:[[0,.058],[54850,.0675],[129750,.0715],[1500000,.0915]]},
+          MD:{n:"Maryland",d:[3350,6700],x:[3200,6400],sp:"MD",b:[[0,.02],[1000,.03],[2000,.04],[3000,.0475],[100000,.05],[125000,.0525],[150000,.055],[250000,.0575],[500000,.0625],[1000000,.065]],m:[[0,.02],[1000,.03],[2000,.04],[3000,.0475],[150000,.05],[175000,.0525],[225000,.055],[300000,.0575],[600000,.0625],[1200000,.065]]},
+          MA:{n:"Massachusetts",x:[4400,8800],b:[[0,.05],[1083150,.09]]},
+          MI:{n:"Michigan",x:[5900,11800],b:[[0,.0425]]},
+          MN:{n:"Minnesota",d:[15300,30600],sp:"MN",b:[[0,.0535],[33310,.068],[109430,.0785],[203150,.0985]],m:[[0,.0535],[48700,.068],[193480,.0785],[337930,.0985]]},
+          MS:{n:"Mississippi",d:[2300,4600],x:[6000,12000],b:[[10000,.04]]},
+          MO:{n:"Missouri",d:[16100,32200],b:[[1348,.02],[2696,.025],[4044,.03],[5392,.035],[6740,.04],[8088,.045],[9436,.047]]},
+          MT:{n:"Montana",d:[16100,32200],b:[[0,.047],[47500,.0565]],m:[[0,.047],[95000,.0565]]},
+          NE:{n:"Nebraska",d:[8850,17700],c:[176,352],b:[[0,.0246],[4130,.0351],[24760,.0455]],m:[[0,.0246],[8250,.0351],[49530,.0455]]},
+          NV:{n:"Nevada"},
+          NH:{n:"New Hampshire"},
+          NJ:{n:"New Jersey",x:[1000,2000],b:[[0,.014],[20000,.0175],[35000,.035],[40000,.05525],[75000,.0637],[500000,.0897],[1000000,.1075]],m:[[0,.014],[20000,.0175],[50000,.0245],[70000,.035],[80000,.05525],[150000,.0637],[500000,.0897],[1000000,.1075]]},
+          NM:{n:"New Mexico",d:[16100,32200],b:[[0,.015],[5500,.032],[16500,.043],[33500,.047],[66500,.049],[210000,.059]],m:[[0,.015],[8000,.032],[25000,.043],[50000,.047],[100000,.049],[315000,.059]]},
+          NY:{n:"New York",d:[8000,16050],b:[[0,.039],[8500,.044],[11700,.0515],[13900,.054],[80650,.059],[215400,.0685],[1077550,.0965],[5000000,.103],[25000000,.109]],m:[[0,.039],[17150,.044],[23600,.0515],[27900,.054],[161550,.059],[323200,.0685],[2155350,.0965],[5000000,.103],[25000000,.109]]},
+          NC:{n:"North Carolina",d:[12750,25500],b:[[0,.0399]]},
+          ND:{n:"North Dakota",d:[16100,32200],b:[[48475,.0195],[244825,.025]],m:[[80975,.0195],[298075,.025]]},
+          OH:{n:"Ohio",sp:"OH",b:[[26050,.0275]]},
+          OK:{n:"Oklahoma",d:[6350,12700],x:[1000,2000],b:[[3750,.025],[4900,.035],[7200,.045]],m:[[7500,.025],[9800,.035],[14400,.045]]},
+          OR:{n:"Oregon",d:[2910,5820],c:[256,512],sp:"OR",b:[[0,.0475],[4550,.0675],[11400,.0875],[125000,.099]],m:[[0,.0475],[9100,.0675],[22800,.0875],[250000,.099]]},
+          PA:{n:"Pennsylvania",b:[[0,.0307]]},
+          RI:{n:"Rhode Island",d:[11200,22400],x:[5250,10500],sp:"RI",b:[[0,.0375],[82050,.0475],[186450,.0599]]},
+          SC:{n:"South Carolina",sp:"SC",b:[[0,.0199],[30000,.0521]]},
+          SD:{n:"South Dakota"},
+          TN:{n:"Tennessee"},
+          TX:{n:"Texas"},
+          UT:{n:"Utah",sp:"UT",b:[[0,.0445]]},
+          VT:{n:"Vermont",d:[7650,15300],x:[5300,10600],b:[[0,.0335],[49400,.066],[119700,.076],[249700,.0875]],m:[[0,.0335],[82500,.066],[199450,.076],[304000,.0875]]},
+          VA:{n:"Virginia",d:[8750,17500],x:[930,1860],b:[[0,.02],[3000,.03],[5000,.05],[17000,.0575]]},
+          WA:{n:"Washington"},
+          WV:{n:"West Virginia",x:[2000,4000],b:[[0,.0211],[10000,.0281],[25000,.0316],[40000,.0422],[60000,.0458]]},
+          WI:{n:"Wisconsin",d:[13960,25840],x:[700,1400],sp:"WI",b:[[0,.035],[15110,.044],[51950,.053],[332720,.0765]],m:[[0,.035],[20150,.044],[69260,.053],[443630,.0765]]},
+          WY:{n:"Wyoming"}
+        };
+        var filingStatus = "single";
+
+        function bracketTax(taxable, brackets) {
+          var tax = 0;
+          for (var i = 0; i < brackets.length; i++) {
+            var lo = brackets[i][0];
+            var hi = i + 1 < brackets.length ? brackets[i + 1][0] : Infinity;
+            if (taxable > lo) tax += (Math.min(taxable, hi) - lo) * brackets[i][1];
+          }
+          return tax;
+        }
+        function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+        function stateTax(gross, code, mfj, fedTax) {
+          var s = STATES[code];
+          if (!s || !s.b) return 0;
+          var i = mfj ? 1 : 0;
+          var ded = s.d ? s.d[i] : 0;
+          var ex = s.x ? s.x[i] : 0;
+          var cred = s.c ? s.c[i] : 0;
+          switch (s.sp) {
+            case "AL": /* std ded phases down; federal tax deductible */
+              if (gross > 20000) ded = Math.max(mfj ? 4000 : 2000, ded - (gross - 20000) * (mfj ? 0.8 : 0.35));
+              ded += fedTax;
+              break;
+            case "CA": /* exemption credit phases out $6 per $2,500 over threshold */
+              cred = Math.max(0, cred - Math.ceil(Math.max(0, gross - (mfj ? 492961 : 246507)) / 2500) * 6);
+              break;
+            case "CT": /* exemption phases out $1,000 per $1,000 over threshold */
+              ex = Math.max(0, ex - Math.ceil(Math.max(0, gross - (mfj ? 48000 : 30000)) / 1000) * 1000);
+              break;
+            case "IL":
+              if (gross > (mfj ? 500000 : 250000)) ex = 0;
+              break;
+            case "MD":
+              ex = gross > (mfj ? 250000 : 125000) ? (mfj ? 1600 : 800)
+                 : gross > (mfj ? 200000 : 100000) ? (mfj ? 3200 : 1600) : ex;
+              break;
+            case "ME": /* std ded phases out linearly */
+              ded *= clamp01(1 - (gross - (mfj ? 204550 : 102250)) / (mfj ? 150000 : 75000));
+              break;
+            case "MN":
+              ded = Math.max(0, ded - 0.03 * Math.max(0, gross - (mfj ? 239480 : 189930)));
+              break;
+            case "OH":
+              ex = gross <= 40000 ? (mfj ? 4800 : 2400) : gross <= 80000 ? (mfj ? 3700 : 1850) : (mfj ? 2700 : 1350);
+              break;
+            case "OR":
+              if (gross > (mfj ? 200000 : 100000)) cred = 0;
+              break;
+            case "RI": {
+              var f = clamp01((290800 - gross) / 29800);
+              ded *= f; ex *= f;
+              break;
+            }
+            case "SC": /* SC Income Adjusted Deduction phases out with AGI */
+              ded = (mfj ? 30000 : 15000) * clamp01(1 - (gross - (mfj ? 80000 : 40000)) / (mfj ? 110000 : 55000));
+              break;
+            case "UT": /* taxpayer credit: 6% of federal std ded, phased out */
+              cred = Math.max(0, 0.06 * FED.std[i] - 0.013 * Math.max(0, gross - (mfj ? 36426 : 18213)));
+              break;
+            case "WI":
+              ded = Math.max(0, ded - 0.20 * Math.max(0, gross - (mfj ? 31470 : 23220)));
+              break;
+          }
+          var taxable = Math.max(0, gross - ded - ex);
+          var tax;
+          if (s.sp === "AR" && taxable > 94700) {
+            /* Upper-income table: 3.7% less a shrinking adjustment */
+            var adj = taxable >= 97600 ? 79.90 : 369.90 - (taxable - 94700) * 0.1;
+            tax = 0.037 * taxable - adj;
+          } else {
+            tax = bracketTax(taxable, mfj && s.m ? s.m : s.b);
+          }
+          return Math.max(0, tax - cred);
+        }
+
+        function taxFor(gross, code, mfj) {
+          gross = Math.max(0, gross);
+          var i = mfj ? 1 : 0;
+          var fed = bracketTax(Math.max(0, gross - FED.std[i]), mfj ? FED.m : FED.b);
+          var fica = 0.062 * Math.min(gross, 184500) + 0.0145 * gross +
+                     0.009 * Math.max(0, gross - (mfj ? 250000 : 200000));
+          var st = stateTax(gross, code, mfj, fed);
+          return { fed: fed, fica: fica, state: st, net: gross - fed - fica - st };
+        }
 
         function readRole(p) {
           var base = val(p + "Base");
@@ -679,7 +890,7 @@
           return {
             base: base, bonus: bonus, bonusPct: val(p + "BonusPct"), equity: equity, other: other, signonYr: signonYr,
             total: total, nonBase: nonBase, hours: hours, workHrs: workHrs,
-            rate: hours > 0 ? total / hours : 0, hrsPerWeek: hrsPerWeek,
+            grossRate: hours > 0 ? total / hours : 0, hrsPerWeek: hrsPerWeek,
             hoursPerDay: val(p + "Hours"), daysPerWeek: val(p + "Days"),
             weeksOff: val(p + "WeeksOff"), commutePerWeek: val(p + "Commute"), weeksWorked: wks
           };
@@ -700,6 +911,13 @@
         function render() {
           var now = readRole("now");
           var off = readRole("offer");
+          var mfj = filingStatus === "mfj";
+          [now, off].forEach(function (r, idx) {
+            r.state = $(idx === 0 ? "nowState" : "offerState").value || "NY";
+            r.tax = taxFor(r.total, r.state, mfj);
+            r.net = r.tax.net;
+            r.rate = r.hours > 0 ? r.net / r.hours : 0;
+          });
           var name = ($("offerName").value || "The offer").trim() || "The offer";
           var nowName = ($("nowName").value || "your current job").trim() || "your current job";
 
@@ -713,11 +931,19 @@
           $("offerHoursEcho").textContent = num1.format(val("offerHours"));
 
           $("nowRate").innerHTML = usd2.format(now.rate) + "<small>/hr</small>";
+          $("nowPaycheck").textContent = usd0.format(now.net / 26);
+          $("nowNet").textContent = usd0.format(now.net);
           $("nowTotal").textContent = usd0.format(now.total);
+          $("nowTaxBreak").textContent = "Tax: federal " + usd0.format(now.tax.fed) + " · FICA " +
+            usd0.format(now.tax.fica) + " · " + now.state + " " + usd0.format(now.tax.state);
           $("nowHoursYr").textContent = num0.format(now.hours);
           $("nowHoursWk").textContent = num1.format(now.hrsPerWeek);
           $("offerRate").innerHTML = usd2.format(off.rate) + "<small>/hr</small>";
+          $("offerPaycheck").textContent = usd0.format(off.net / 26);
+          $("offerNet").textContent = usd0.format(off.net);
           $("offerTotal").textContent = usd0.format(off.total);
+          $("offerTaxBreak").textContent = "Tax: federal " + usd0.format(off.tax.fed) + " · FICA " +
+            usd0.format(off.tax.fica) + " · " + off.state + " " + usd0.format(off.tax.state);
           $("offerHoursYr").textContent = num0.format(off.hours);
           $("offerHoursWk").textContent = num1.format(off.hrsPerWeek);
 
@@ -727,10 +953,11 @@
           $("barNowVal").textContent = usd0.format(now.rate) + "/hr";
           $("barOfferVal").textContent = usd0.format(off.rate) + "/hr";
 
-          var compDelta = off.total - now.total;
+          var compDelta = off.net - now.net;
+          var grossDelta = off.total - now.total;
           var rateDelta = off.rate - now.rate;
           var rateDeltaPct = now.rate > 0 ? rateDelta / now.rate : 0;
-          var compDeltaPct = now.total > 0 ? compDelta / now.total : 0;
+          var compDeltaPct = now.net > 0 ? compDelta / now.net : 0;
           var hoursDelta = off.hours - now.hours;
 
           /* ---------- Hours of life ---------- */
@@ -780,8 +1007,8 @@
             $("lifeTrade").innerHTML = "The trade: <strong>" + num0.format(hoursDelta) + " hrs/yr</strong> of " + phrase +
               " (" + num0.format(hoursDelta / wakingPerDay) + " waking days; <strong>" + sharePct(yoursShare) +
               " of your own time</strong>; " + num0.format(hoursDelta * 10) + " hrs/decade)" +
-              (compDelta > 0 ? " for <strong>" + usd0.format(compDelta) + "/yr</strong>." :
-                compDelta < 0 ? " — and <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> pay." :
+              (compDelta > 0 ? " for <strong>" + usd0.format(compDelta) + "/yr after tax</strong>." :
+                compDelta < 0 ? " — and <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> take-home pay." :
                 " — for no extra money.");
             lifeSentence = " In life terms, you'd go from selling <strong>" + sharePct(soldNow) +
               "</strong> of your waking year to <strong>" + sharePct(soldOffer) + "</strong> — giving up " +
@@ -792,7 +1019,7 @@
               num0.format(Math.abs(hoursDelta) / wakingPerDay) + " waking days/yr for " + phrase + "; " +
               num0.format(Math.abs(hoursDelta) * 10) + " hrs/decade)" +
               (compDelta >= 0 ? ", plus more money." :
-                ", for <strong>" + usd0.format(Math.abs(compDelta)) + "/yr</strong> less pay.");
+                ", for <strong>" + usd0.format(Math.abs(compDelta)) + "/yr</strong> less take-home pay.");
             lifeSentence = " In life terms, you'd sell <strong>" + sharePct(soldOffer) +
               "</strong> of your waking year instead of " + sharePct(soldNow) + " — " +
               num0.format(Math.abs(hoursDelta)) + " hours a year back for " + phrase + ".";
@@ -816,7 +1043,7 @@
           } else if (hoursDelta < 0 && buyback > 0) {
             $("buybackLine").innerHTML = "Price check: " + num0.format(Math.abs(hoursDelta)) + " hrs/yr back for " + phrase +
               " × your <strong>" + usd0.format(buyback) + "/hr</strong> = <strong>" + usd0.format(buyback * Math.abs(hoursDelta)) + "/yr</strong>" +
-              (compDelta < 0 ? ", vs. " + usd0.format(Math.abs(compDelta)) + " pay given up." : ".");
+              (compDelta < 0 ? ", vs. " + usd0.format(Math.abs(compDelta)) + " take-home pay given up." : ".");
           } else if (buyback > 0) {
             $("buybackLine").innerHTML = "Price check: no hours bought or sold — your <strong>" +
               usd0.format(buyback) + "/hr</strong> buy-back price isn't tested here.";
@@ -827,12 +1054,12 @@
           var tc = $("tileCompDelta");
           tc.textContent = signedUsd(compDelta);
           tc.className = "t-value " + (compDelta > 0 ? "pos" : compDelta < 0 ? "neg" : "");
-          $("tileCompNote").textContent = pct(compDeltaPct) + " vs. " + nowName + " total comp";
+          $("tileCompNote").textContent = signedUsd(compDelta / 26) + "/paycheck · " + pct(compDeltaPct) + " take-home vs. " + nowName + " · gross " + signedUsd(grossDelta);
 
           var tr = $("tileRateDelta");
           tr.textContent = (rateDelta >= 0 ? "+" : "−") + usd2.format(Math.abs(rateDelta)).replace("-", "") + "/hr";
           tr.className = "t-value " + (rateDelta > 0 ? "pos" : rateDelta < 0 ? "neg" : "");
-          $("tileRateNote").textContent = pct(rateDeltaPct) + " vs. your current rate of " + usd2.format(now.rate) + "/hr";
+          $("tileRateNote").textContent = pct(rateDeltaPct) + " vs. your current take-home rate of " + usd2.format(now.rate) + "/hr";
 
           var th = $("tileHoursDelta");
           th.textContent = (hoursDelta >= 0 ? "+" : "−") + num0.format(Math.abs(hoursDelta)) + " hrs";
@@ -851,8 +1078,8 @@
             tm.textContent = usd2.format(marginal) + "/hr";
             tm.className = "t-value " + (marginal >= now.rate ? "pos" : "neg");
             tmNote.textContent = marginal >= now.rate
-              ? "Extra hours pay at/above your current rate."
-              : "Below your current " + usd2.format(now.rate) + "/hr.";
+              ? "Extra hours pay at/above your current take-home rate."
+              : "Below your current take-home " + usd2.format(now.rate) + "/hr.";
           } else if (hoursDelta < 0) {
             tm.textContent = "Fewer hours";
             tm.className = "t-value pos";
@@ -867,18 +1094,31 @@
             tmNote.textContent = "Same hours; rate is the whole story.";
           }
 
-          /* Break-even: bonus is a % of base, so it scales with the base we're solving for.
-             Solve: base * (1 + bonusPct) + fixedNonBase = now.rate * off.hours */
+          /* Break-even gross base: bonus scales with base; solve by bisection for the
+             base whose after-tax rate (offer state, current filing status) ties now. */
           var fixedNonBase = off.equity + off.other + off.signonYr;
-          var beBase = Math.max(0, (now.rate * off.hours - fixedNonBase) / (1 + off.bonusPct / 100));
+          var beBase = 0;
+          if (off.hours > 0 && now.rate > 0) {
+            var netAtBase = function (base) {
+              return taxFor(base * (1 + off.bonusPct / 100) + fixedNonBase, off.state, mfj).net;
+            };
+            var targetNet = now.rate * off.hours;
+            var lo = 0, hi = Math.max(100000, off.base * 2);
+            while (netAtBase(hi) < targetNet && hi < 50000000) hi *= 2;
+            for (var iter = 0; iter < 80; iter++) {
+              var mid = (lo + hi) / 2;
+              if (netAtBase(mid) < targetNet) lo = mid; else hi = mid;
+            }
+            beBase = (lo + hi) / 2;
+          }
           $("beBase").textContent = usd0.format(beBase);
-          $("beBaseNote").textContent = "Ties your " + usd2.format(now.rate) + "/hr at " + num0.format(off.hours) +
-            " hrs/yr. Offered: " + usd0.format(off.base) + " — " + usd0.format(Math.abs(beBase - off.base)) + (beBase > off.base ? " short." : " above the line.");
+          $("beBaseNote").textContent = "Ties your " + usd2.format(now.rate) + "/hr take-home at " + num0.format(off.hours) +
+            " hrs/yr in " + STATES[off.state].n + ". Offered: " + usd0.format(off.base) + " — " + usd0.format(Math.abs(beBase - off.base)) + (beBase > off.base ? " short." : " above the line.");
 
           var restated = off.rate * now.hours;
           $("beRestated").innerHTML = usd0.format(restated) + "<span style=\"font-size:1rem;color:var(--ink-faint)\">/yr</span>";
-          $("beRestatedNote").textContent = usd2.format(off.rate) + "/hr × your current " + num0.format(now.hours) + " hrs/yr — " +
-            usd0.format(Math.abs(now.total - restated)) + (restated < now.total ? " less" : " more") + " than " + nowName + " for the same hours.";
+          $("beRestatedNote").textContent = usd2.format(off.rate) + "/hr take-home × your current " + num0.format(now.hours) + " hrs/yr — " +
+            usd0.format(Math.abs(now.net - restated)) + (restated < now.net ? " less" : " more") + " take-home than " + nowName + " for the same hours.";
 
           /* Time math */
           if (hoursDelta > 0) {
@@ -893,16 +1133,16 @@
             $("takeTime").innerHTML = "No time difference: both ask <strong>" + num0.format(now.hours) + " hrs/yr</strong>. Pure pay comparison.";
           }
           if (compDelta > 0 && hoursDelta > 0) {
-            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr</strong>, selling " +
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr after tax</strong>, selling " +
               num0.format(hoursDelta) + " hrs of " + phrase + " at <strong>" + usd2.format(compDelta / hoursDelta) + "/hr</strong> (now: " +
               usd2.format(now.rate) + "/hr; your buy-back price: " + usd0.format(buyback) + ").";
           } else if (compDelta > 0) {
-            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr</strong>, no extra time. Strictly better.";
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr after tax</strong>, no extra time. Strictly better.";
           } else if (compDelta < 0) {
-            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(Math.abs(compDelta)) + " less/yr</strong> than " + nowName +
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(Math.abs(compDelta)) + " less/yr after tax</strong> than " + nowName +
               ". It'd have to win on what numbers can't see — team, work, upside.";
           } else {
-            $("takeMoney").innerHTML = "Money side: identical comp. Only hours differ.";
+            $("takeMoney").innerHTML = "Money side: identical take-home. Only hours differ.";
           }
 
           /* Verdict */
@@ -910,42 +1150,45 @@
           if (compDelta >= 0 && rateDelta >= 0 && (compDelta > 0 || rateDelta > 0)) {
             v.className = "verdict win"; stamp.textContent = "Beats it";
             title.textContent = name + " beats " + nowName + " on money and on time value.";
-            body.innerHTML = "More total pay (<strong>" + usd0.format(off.total) + "</strong> vs. " + usd0.format(now.total) + ") <em>and</em> a better rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr). This is the rare offer that clears both bars.";
+            body.innerHTML = "More take-home pay (<strong>" + usd0.format(off.net) + "</strong> vs. " + usd0.format(now.net) + " after tax) <em>and</em> a better rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr). This is the rare offer that clears both bars.";
           } else if (compDelta > 0 && rateDelta < 0) {
             v.className = "verdict trade"; stamp.textContent = "A trade, not a raise";
             title.textContent = "More money — but your hours get cheaper.";
-            body.innerHTML = name + " pays <strong>" + usd0.format(compDelta) + " more</strong> a year, but the rate drops from " + usd2.format(now.rate) + "/hr to <strong>" + usd2.format(off.rate) + "/hr</strong> (" + pct(rateDeltaPct) + "). You're not getting a raise so much as selling " + num0.format(hoursDelta) + " extra hours at " + usd2.format(compDelta / Math.max(hoursDelta, 1)) + " each. To truly match your current rate at that schedule, base would need to be <strong>" + usd0.format(beBase) + "</strong>.";
+            body.innerHTML = name + " pays <strong>" + usd0.format(compDelta) + " more</strong> a year after tax, but the rate drops from " + usd2.format(now.rate) + "/hr to <strong>" + usd2.format(off.rate) + "/hr</strong> (" + pct(rateDeltaPct) + "). You're not getting a raise so much as selling " + num0.format(hoursDelta) + " extra hours at " + usd2.format(compDelta / Math.max(hoursDelta, 1)) + " each. To truly match your current take-home rate at that schedule, gross base would need to be <strong>" + usd0.format(beBase) + "</strong>.";
           } else if (compDelta < 0 && rateDelta > 0) {
             v.className = "verdict trade"; stamp.textContent = "Better rate, less money";
             title.textContent = "Your time is worth more there — there's just less of it sold.";
-            body.innerHTML = name + " pays a better rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr) but <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> total per year. Worth it only if the freed hours or the work itself are the point.";
+            body.innerHTML = name + " pays a better take-home rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr) but <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> take-home per year. Worth it only if the freed hours or the work itself are the point.";
           } else if (compDelta === 0 && rateDelta === 0) {
             v.className = "verdict trade"; stamp.textContent = "Dead even";
             title.textContent = "A wash on money and time.";
-            body.innerHTML = "Same total comp, same rate, same hours. The decision has to come from outside the numbers.";
+            body.innerHTML = "Same take-home, same rate, same hours. The decision has to come from outside the numbers.";
           } else {
             v.className = "verdict lose"; stamp.textContent = "Worse on both";
             title.textContent = name + " loses on money and on time.";
-            body.innerHTML = "Less total pay (<strong>" + usd0.format(off.total) + "</strong> vs. " + usd0.format(now.total) + ") at a worse rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr)" + (hoursDelta > 0 ? ", while asking for " + num0.format(hoursDelta) + " more hours a year" : "") + ". On money vs. time alone, there's nothing here.";
+            body.innerHTML = "Less take-home pay (<strong>" + usd0.format(off.net) + "</strong> vs. " + usd0.format(now.net) + " after tax) at a worse rate (<strong>" + usd2.format(off.rate) + "/hr</strong> vs. " + usd2.format(now.rate) + "/hr)" + (hoursDelta > 0 ? ", while asking for " + num0.format(hoursDelta) + " more hours a year" : "") + ". On money vs. time alone, there's nothing here.";
           }
 
           body.innerHTML += lifeSentence;
 
-          renderScenarios(now, off, name, nowName, wakingYr, beBase);
+          renderScenarios(now, off, name, nowName, wakingYr, beBase, mfj);
 
           lastSummary =
-            "True Work Life Calculator — " + name + " vs. " + nowName + "\n" +
-            nowName + ": " + usd0.format(now.total) + "/yr, " + num0.format(now.hours) + " hrs/yr = " + usd2.format(now.rate) + "/hr\n" +
-            name + ": " + usd0.format(off.total) + "/yr, " + num0.format(off.hours) + " hrs/yr = " + usd2.format(off.rate) + "/hr\n" +
-            "Total comp: " + signedUsd(compDelta) + " (" + pct(compDeltaPct) + ") · Rate: " + pct(rateDeltaPct) + " · Hours: " + (hoursDelta >= 0 ? "+" : "−") + num0.format(Math.abs(hoursDelta)) + "/yr\n" +
+            "True Work Life Calculator — " + name + " vs. " + nowName + " (" + (mfj ? "married filing jointly" : "single") + ", 2026 tax estimate)\n" +
+            nowName + " (" + now.state + "): " + usd0.format(now.total) + " gross → " + usd0.format(now.net) + " take-home/yr (" + usd0.format(now.net / 26) + " bi-weekly take-home/paycheck), " + num0.format(now.hours) + " hrs/yr = " + usd2.format(now.rate) + "/hr\n" +
+            name + " (" + off.state + "): " + usd0.format(off.total) + " gross → " + usd0.format(off.net) + " take-home/yr (" + usd0.format(off.net / 26) + " bi-weekly take-home/paycheck), " + num0.format(off.hours) + " hrs/yr = " + usd2.format(off.rate) + "/hr\n" +
+            "Tax — " + nowName + ": federal " + usd0.format(now.tax.fed) + ", FICA " + usd0.format(now.tax.fica) + ", " + now.state + " " + usd0.format(now.tax.state) +
+            " · " + name + ": federal " + usd0.format(off.tax.fed) + ", FICA " + usd0.format(off.tax.fica) + ", " + off.state + " " + usd0.format(off.tax.state) + "\n" +
+            "Take-home: " + signedUsd(compDelta) + "/yr (" + pct(compDeltaPct) + ") · Bi-weekly take-home: " + signedUsd(compDelta / 26) + "/paycheck · Gross: " + signedUsd(grossDelta) + " · Rate: " + pct(rateDeltaPct) + " · Hours: " + (hoursDelta >= 0 ? "+" : "−") + num0.format(Math.abs(hoursDelta)) + "/yr\n" +
             "Waking life sold: " + sharePct(soldNow) + " now → " + sharePct(soldOffer) + " at the offer (of " + num0.format(wakingYr) + " waking hrs/yr); time actually mine: " + num0.format(yoursNow) + " → " + num0.format(yoursOffer) + " hrs/yr for " + meaningPhrase + "\n" +
             (hoursDelta > 0 && buyback > 0
               ? "My buy-back price for an hour: " + usd0.format(buyback) + " · offer pays " + usd2.format(Math.max(compDelta / hoursDelta, 0)) + " per extra hour\n"
               : "") +
-            "Base needed at the offer's schedule to match my current rate: " + usd0.format(beBase);
+            "Gross base needed at the offer's schedule to match my current take-home rate: " + usd0.format(beBase);
         }
 
-        function scenarioRow(label, desc, total, hours, nowRate, highlight, wakingYr) {
+        function scenarioRow(label, desc, grossTotal, hours, nowRate, highlight, wakingYr, stateCode, mfj) {
+          var total = taxFor(grossTotal, stateCode, mfj).net;
           var rate = hours > 0 ? total / hours : 0;
           var d = nowRate > 0 ? (rate - nowRate) / nowRate : 0;
           var pillCls = d > 0.005 ? "up" : d < -0.005 ? "down" : "flat";
@@ -953,7 +1196,7 @@
           if (highlight) tr.className = "hl";
           tr.innerHTML =
             "<td class=\"sc-cell\"><span class=\"sc-name\"></span><span class=\"sc-desc\"></span></td>" +
-            "<td class=\"num\" data-label=\"Total comp\">" + usd0.format(total) + "</td>" +
+            "<td class=\"num\" data-label=\"Take-home\">" + usd0.format(total) + "</td>" +
             "<td class=\"num\" data-label=\"Hours / yr\">" + num0.format(hours) + "</td>" +
             "<td class=\"num\" data-label=\"Waking life\">" + sharePct(wakingYr > 0 ? hours / wakingYr : 0) + "</td>" +
             "<td class=\"num\" data-label=\"$/hr\">" + usd2.format(rate) + "</td>" +
@@ -963,7 +1206,7 @@
           return tr;
         }
 
-        function renderScenarios(now, off, name, nowName, wakingYr, beBase) {
+        function renderScenarios(now, off, name, nowName, wakingYr, beBase, mfj) {
           var body = $("scenarioBody");
           body.innerHTML = "";
           /* Scenario schedules keep your days/week, weeks off, and commute;
@@ -975,22 +1218,43 @@
           var desc = function (hrsPerDay) {
             return num1.format(hrsPerDay) + " hrs/day · your weeks off & commute";
           };
-          body.appendChild(scenarioRow(name + " (your numbers above)", usd0.format(off.base) + " base · " + num1.format(val("offerHours")) + " hrs/day", off.total, off.hours, now.rate, true, wakingYr));
-          body.appendChild(scenarioRow("+10% total comp, +1 hr/day", desc(now.hoursPerDay + 1), now.total * 1.10, sched(now.hoursPerDay + 1), now.rate, false, wakingYr));
-          body.appendChild(scenarioRow("+25% total comp, +2 hrs/day", desc(now.hoursPerDay + 2), now.total * 1.25, sched(now.hoursPerDay + 2), now.rate, false, wakingYr));
+          body.appendChild(scenarioRow(name + " (your numbers above)", usd0.format(off.base) + " base · " + usd0.format(off.total) + " gross · " + num1.format(val("offerHours")) + " hrs/day", off.total, off.hours, now.rate, true, wakingYr, off.state, mfj));
+          body.appendChild(scenarioRow("+10% gross comp, +1 hr/day", desc(now.hoursPerDay + 1), now.total * 1.10, sched(now.hoursPerDay + 1), now.rate, false, wakingYr, off.state, mfj));
+          body.appendChild(scenarioRow("+25% gross comp, +2 hrs/day", desc(now.hoursPerDay + 2), now.total * 1.25, sched(now.hoursPerDay + 2), now.rate, false, wakingYr, off.state, mfj));
           if (now.hoursPerDay - 1 >= 0.5) {
-            body.appendChild(scenarioRow("Same pay, 1 hr/day fewer", desc(now.hoursPerDay - 1), now.total, sched(now.hoursPerDay - 1), now.rate, false, wakingYr));
+            body.appendChild(scenarioRow("Same gross pay, 1 hr/day fewer", desc(now.hoursPerDay - 1), now.total, sched(now.hoursPerDay - 1), now.rate, false, wakingYr, off.state, mfj));
           }
           if (now.hoursPerDay - 2 >= 0.5) {
-            body.appendChild(scenarioRow("Same pay, 2 hrs/day fewer", desc(now.hoursPerDay - 2), now.total, sched(now.hoursPerDay - 2), now.rate, false, wakingYr));
+            body.appendChild(scenarioRow("Same gross pay, 2 hrs/day fewer", desc(now.hoursPerDay - 2), now.total, sched(now.hoursPerDay - 2), now.rate, false, wakingYr, off.state, mfj));
           }
           body.appendChild(scenarioRow("Break-even base at the offer's schedule",
-            "Base of " + usd0.format(beBase) + " (with " + name + "'s bonus/equity) ties your current rate",
-            now.rate * off.hours, off.hours, now.rate, false, wakingYr));
+            "Gross base of " + usd0.format(beBase) + " (with " + name + "'s bonus/equity) ties your current take-home rate",
+            beBase * (1 + off.bonusPct / 100) + off.equity + off.other + off.signonYr, off.hours, now.rate, false, wakingYr, off.state, mfj));
         }
 
-        var ids = ["nowName","nowBase","nowBonusPct","nowEquity","nowOther","nowHours","nowDays","nowWeeksOff","nowCommute",
-                   "offerName","offerBase","offerBonusPct","offerEquity","offerOther","offerSignon","offerTenure",
+        /* Populate state selectors (default New York for both jobs). */
+        ["nowState", "offerState"].forEach(function (id) {
+          var sel = $(id);
+          Object.keys(STATES).sort(function (a, b) { return STATES[a].n < STATES[b].n ? -1 : 1; })
+            .forEach(function (code) {
+              var opt = document.createElement("option");
+              opt.value = code;
+              opt.textContent = STATES[code].n + " (" + code + ")" + (STATES[code].b ? "" : " — no income tax");
+              sel.appendChild(opt);
+            });
+          sel.value = "NY";
+        });
+        function setFiling(status) {
+          filingStatus = status;
+          $("fileSingle").setAttribute("aria-pressed", status === "single" ? "true" : "false");
+          $("fileJoint").setAttribute("aria-pressed", status === "mfj" ? "true" : "false");
+          render();
+        }
+        $("fileSingle").addEventListener("click", function () { setFiling("single"); });
+        $("fileJoint").addEventListener("click", function () { setFiling("mfj"); });
+
+        var ids = ["nowName","nowState","nowBase","nowBonusPct","nowEquity","nowOther","nowHours","nowDays","nowWeeksOff","nowCommute",
+                   "offerName","offerState","offerBase","offerBonusPct","offerEquity","offerOther","offerSignon","offerTenure",
                    "offerHours","offerDays","offerWeeksOff","offerCommute",
                    "buyback","lifeSleep","lifeMaint"];
         ids.forEach(function (id) {
