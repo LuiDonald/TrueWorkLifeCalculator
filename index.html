@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='none' stroke='%230f766e' stroke-width='9'/><path d='M50 27 V50 L67 62' fill='none' stroke='%230f766e' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
-    <meta name="description" content="Compare a job offer against your current role in hours of life, not just dollars: effective hourly rate, share of your waking life sold, what your free time is worth, and the base salary that would actually tie your current rate." />
+    <meta name="description" content="Compare a job offer against your current job in hours of life, not just dollars: effective hourly rate, share of your waking life sold, what your free time is worth, and the base salary that would actually tie your current rate." />
     <meta property="og:title" content="True Work Life Calculator" />
     <meta property="og:description" content="A bigger paycheck can still be a pay cut. Compare roles by hours of life vs. hours of work — and what your free time means to you." />
     <meta property="og:type" content="website" />
@@ -27,8 +27,22 @@
         --accent-soft: #d9f0ec;
         --trade: #b45309;
         --trade-soft: #fbeed3;
-        --red: #b3352b;
-        --red-soft: #f9e3e0;
+        /* Verdict traffic light: bright border/stamp, deeper ink for text */
+        --win: #16a34a;
+        --win-ink: #166534;
+        --win-soft: #e2f6e8;
+        --win-stamp: #22c55e;
+        --win-stamp-ink: #052e16;
+        --warn: #ea580c;
+        --warn-ink: #c2410c;
+        --warn-soft: #fdeeda;
+        --warn-stamp: #f97316;
+        --warn-stamp-ink: #431407;
+        --lose: #dc2626;
+        --lose-ink: #b91c1c;
+        --lose-soft: #fde8e6;
+        --lose-stamp: #f87171;
+        --lose-stamp-ink: #450a0a;
         --focus: #0f766e;
         --shadow: 0 1px 2px rgba(18, 33, 31, .06), 0 8px 24px -12px rgba(18, 33, 31, .18);
       }
@@ -46,8 +60,21 @@
           --accent-soft: #0f2e2a;
           --trade: #f0a24a;
           --trade-soft: #3a2a12;
-          --red: #f0766a;
-          --red-soft: #3a1d1a;
+          --win: #4ade80;
+          --win-ink: #4ade80;
+          --win-soft: #0c2b18;
+          --win-stamp: #4ade80;
+          --win-stamp-ink: #052e16;
+          --warn: #fb923c;
+          --warn-ink: #fb923c;
+          --warn-soft: #331c07;
+          --warn-stamp: #fb923c;
+          --warn-stamp-ink: #431407;
+          --lose: #f87171;
+          --lose-ink: #f87171;
+          --lose-soft: #360f0f;
+          --lose-stamp: #f87171;
+          --lose-stamp-ink: #450a0a;
           --focus: #2dd4bf;
           --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
         }
@@ -127,7 +154,7 @@
       /* ---------- Verdict ---------- */
       .verdict {
         margin-top: 20px;
-        border: 1.5px solid var(--line-strong);
+        border: 2px solid var(--line-strong);
         border-radius: 14px;
         background: var(--panel);
         box-shadow: var(--shadow);
@@ -135,23 +162,32 @@
         display: flex;
         gap: 18px;
         align-items: flex-start;
+        transition: background-color .25s ease, border-color .25s ease;
       }
       .verdict .stamp {
         flex: 0 0 auto;
         font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
         font-size: .72rem;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: .12em;
         text-transform: uppercase;
         padding: 7px 10px;
         border-radius: 6px;
         margin-top: 3px;
         white-space: nowrap;
+        transition: background-color .25s ease, color .25s ease;
       }
-      .verdict.win .stamp { background: var(--accent-soft); color: var(--accent); }
-      .verdict.trade .stamp { background: var(--trade-soft); color: var(--trade); }
-      .verdict.lose .stamp { background: var(--red-soft); color: var(--red); }
-      .verdict h2 { margin: 0 0 4px; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; }
+      /* Traffic light: green beats it, orange trade, red loses */
+      .verdict.win { background: var(--win-soft); border-color: var(--win); }
+      .verdict.win .stamp { background: var(--win-stamp); color: var(--win-stamp-ink); }
+      .verdict.win h2 { color: var(--win-ink); }
+      .verdict.trade { background: var(--warn-soft); border-color: var(--warn); }
+      .verdict.trade .stamp { background: var(--warn-stamp); color: var(--warn-stamp-ink); }
+      .verdict.trade h2 { color: var(--warn-ink); }
+      .verdict.lose { background: var(--lose-soft); border-color: var(--lose); }
+      .verdict.lose .stamp { background: var(--lose-stamp); color: var(--lose-stamp-ink); }
+      .verdict.lose h2 { color: var(--lose-ink); }
+      .verdict h2 { margin: 0 0 4px; font-size: 1.3rem; line-height: 1.25; letter-spacing: -0.01em; transition: color .25s ease; }
       .verdict p { margin: 0; color: var(--ink-soft); }
       .verdict p strong { color: var(--ink); }
 
@@ -241,8 +277,8 @@
       .tile .t-label { font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 4px; }
       .tile .t-value { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
       .tile .t-note { font-size: .82rem; color: var(--ink-soft); margin-top: 3px; }
-      .pos { color: var(--accent); }
-      .neg { color: var(--red); }
+      .pos { color: var(--win-ink); }
+      .neg { color: var(--lose-ink); }
 
       .takeaway { margin: 0; font-size: 1rem; }
       .takeaway + .takeaway { margin-top: 10px; }
@@ -266,8 +302,8 @@
       .sc-name { font-weight: 600; }
       .sc-desc { display: block; font-weight: 400; font-size: .8rem; color: var(--ink-faint); }
       .pill { display: inline-block; font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
-      .pill.up { background: var(--accent-soft); color: var(--accent); }
-      .pill.down { background: var(--red-soft); color: var(--red); }
+      .pill.up { background: var(--win-soft); color: var(--win-ink); }
+      .pill.down { background: var(--lose-soft); color: var(--lose-ink); }
       .pill.flat { background: var(--panel-2); color: var(--ink-soft); }
 
       footer { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
@@ -305,7 +341,7 @@
         td.sc-cell::before { content: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .bar-fill, .life-track .seg { transition: none; }
+        .bar-fill, .life-track .seg, .verdict, .verdict .stamp, .verdict h2 { transition: none; }
       }
     </style>
   </head>
@@ -319,14 +355,14 @@
       <div class="inputs-grid">
         <section class="panel" aria-labelledby="nowHead">
           <div class="panel-head">
-            <h3 id="nowHead">Current role</h3>
-            <span class="tag tag-now" id="nowTag">Current role</span>
+            <h3 id="nowHead">Your current job</h3>
+            <span class="tag tag-now" id="nowTag">Your current job</span>
           </div>
           <p class="sub">Sample numbers — replace with yours.</p>
           <div class="fields">
             <div class="field wide">
               <label for="nowName">Company / role <span class="hint">(just a label)</span></label>
-              <input type="text" id="nowName" value="Current role" maxlength="48" style="font-family: inherit;" />
+              <input type="text" id="nowName" value="your current job" maxlength="48" style="font-family: inherit;" />
             </div>
             <div class="field">
               <label for="nowBase">Base salary</label>
@@ -346,11 +382,12 @@
             </div>
           </div>
           <hr class="divider" />
-          <p class="section-label">Your time</p>
+          <p class="section-label">Your time at this job</p>
           <div class="fields">
             <div class="field">
-              <label for="nowHours">Hours per day</label>
+              <label for="nowHours">Realistic hrs/day</label>
               <input type="number" id="nowHours" value="8" min="0" max="24" step="0.5" inputmode="decimal" />
+              <span class="hint">What you actually work — not what's on paper.</span>
             </div>
             <div class="field">
               <label for="nowDays">Days per week</label>
@@ -489,7 +526,7 @@
             <span><span class="sw sw-yours"></span>Actually yours</span>
           </div>
           <div class="life-row">
-            <div class="life-row-head"><span class="who" id="lifeWhoNow">Current role</span><span class="sold" id="lifeSoldNow"></span></div>
+            <div class="life-row-head"><span class="who" id="lifeWhoNow">Your current job</span><span class="sold" id="lifeSoldNow"></span></div>
             <div class="life-track" role="img" id="lifeTrackNow" aria-label="">
               <div class="seg seg-work-now" id="segWorkNow"><span id="segWorkNowPct"></span></div>
               <div class="seg seg-maint" id="segMaintNow"><span id="segMaintNowPct"></span></div>
@@ -515,7 +552,7 @@
           <p class="sub">Total comp ÷ total hours, commute included.</p>
           <div class="rate-cards">
             <div class="rate-card now">
-              <p class="who" id="nowWho">Current role</p>
+              <p class="who" id="nowWho">Your current job</p>
               <div class="rate" id="nowRate">$0<small>/hr</small></div>
               <dl>
                 <div><dt>Total comp</dt><dd id="nowTotal">$0</dd></div>
@@ -586,7 +623,7 @@
 
       <section class="panel scenarios" aria-labelledby="scHead">
         <div class="panel-head"><h3 id="scHead">Scenario check</h3></div>
-        <p class="sub">Vs. your current role, using your weeks off &amp; commute.</p>
+        <p class="sub">Vs. your current job, using your weeks off &amp; commute.</p>
         <table>
           <thead>
             <tr>
@@ -664,7 +701,7 @@
           var now = readRole("now");
           var off = readRole("offer");
           var name = ($("offerName").value || "The offer").trim() || "The offer";
-          var nowName = ($("nowName").value || "Current role").trim() || "Current role";
+          var nowName = ($("nowName").value || "your current job").trim() || "your current job";
 
           $("offerWho").textContent = name;
           $("nowWho").textContent = nowName;
