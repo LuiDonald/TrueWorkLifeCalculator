@@ -76,13 +76,13 @@
 
       /* ---------- What free time means ---------- */
       .ask {
-        margin-top: 24px;
+        margin-top: 20px;
         background: var(--accent-soft);
         border: 1px solid var(--line-strong);
         border-radius: 14px;
-        padding: 20px 22px 22px;
+        padding: 16px 22px 18px;
       }
-      .ask h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.01em; line-height: 1.25; }
+      .ask h2 { margin: 0 0 12px; font-size: 1.15rem; letter-spacing: -0.01em; line-height: 1.25; }
       .ask .ask-sub { margin: 0 0 16px; color: var(--ink-soft); max-width: 640px; }
       .ask-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 22px; align-items: start; }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -126,7 +126,7 @@
 
       /* ---------- Verdict ---------- */
       .verdict {
-        margin-top: 26px;
+        margin-top: 20px;
         border: 1.5px solid var(--line-strong);
         border-radius: 14px;
         background: var(--panel);
@@ -156,15 +156,14 @@
       .verdict p strong { color: var(--ink); }
 
       /* ---------- Layout ---------- */
-      .grid {
+      .inputs-grid {
         display: grid;
-        grid-template-columns: 5fr 7fr;
+        grid-template-columns: 1fr 1fr;
         gap: 20px;
         margin-top: 20px;
         align-items: start;
       }
-      .col-inputs { display: grid; gap: 20px; }
-      .col-results { display: grid; gap: 20px; }
+      .results { display: grid; gap: 20px; margin-top: 20px; }
 
       .panel {
         background: var(--panel);
@@ -283,8 +282,7 @@
 
       @media (max-width: 860px) {
         .ask-grid { grid-template-columns: 1fr; }
-        .grid { grid-template-columns: 1fr; }
-        .col-results { order: -1; }
+        .inputs-grid { grid-template-columns: 1fr; }
         .breakeven-grid { grid-template-columns: 1fr; }
         .breakeven-grid > div + div { border-left: none; border-top: 1px dashed var(--line-strong); padding-left: 0; padding-top: 16px; }
       }
@@ -315,12 +313,126 @@
     <div class="wrap">
       <header>
         <h1>True Work <span class="vs">Life</span> Calculator</h1>
-        <p class="lede">A bigger paycheck can still be a pay cut — because money is renewable and hours aren't. You get roughly <strong><span id="ledeWaking">5,840</span> waking hours a year</strong>. This compares your current role against an offer by what each does to those hours: how much of your waking life it buys, and what it pays for the free time it takes. Sample numbers are filled in below to show how it works — replace them with your own.</p>
+        <p class="lede">Money is renewable, hours aren't. You get ~<strong><span id="ledeWaking">5,840</span> waking hours a year</strong> — see how much of them each job buys, and at what price. Samples below; use your numbers.</p>
       </header>
 
+      <div class="inputs-grid">
+        <section class="panel" aria-labelledby="nowHead">
+          <div class="panel-head">
+            <h3 id="nowHead">Current role</h3>
+            <span class="tag tag-now" id="nowTag">Current role</span>
+          </div>
+          <p class="sub">Sample numbers — replace with yours.</p>
+          <div class="fields">
+            <div class="field wide">
+              <label for="nowName">Company / role <span class="hint">(just a label)</span></label>
+              <input type="text" id="nowName" value="Current role" maxlength="48" style="font-family: inherit;" />
+            </div>
+            <div class="field">
+              <label for="nowBase">Base salary</label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowBase" value="110000" min="0" step="1000" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="nowBonusPct">Bonus <span class="hint">(% of base)</span></label>
+              <div class="input-wrap"><input class="has-suffix" type="number" id="nowBonusPct" value="0" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="nowEquity">Equity / RSUs <span class="hint">(per year)</span></label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="nowOther">Other comp <span class="hint">(per year)</span></label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowOther" value="0" min="0" step="500" inputmode="numeric" /></div>
+            </div>
+          </div>
+          <hr class="divider" />
+          <p class="section-label">Your time</p>
+          <div class="fields">
+            <div class="field">
+              <label for="nowHours">Hours per day</label>
+              <input type="number" id="nowHours" value="8" min="0" max="24" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="nowDays">Days per week</label>
+              <input type="number" id="nowDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="nowWeeksOff">Weeks off / year</label>
+              <input type="number" id="nowWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="nowCommute">Commute <span class="hint">(hrs/week)</span></label>
+              <input type="number" id="nowCommute" value="0.5" min="0" step="0.5" inputmode="decimal" />
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="offerHead">
+          <div class="panel-head">
+            <h3 id="offerHead">The offer</h3>
+            <span class="tag tag-offer" id="offerTag">New offer</span>
+          </div>
+          <p class="sub">Sample numbers. Sign-on spread over years you'd stay.</p>
+          <div class="fields">
+            <div class="field wide">
+              <label for="offerName">Company / role <span class="hint">(just a label)</span></label>
+              <input type="text" id="offerName" value="New offer" maxlength="48" style="font-family: inherit;" />
+            </div>
+            <div class="field">
+              <label for="offerBase">Base salary</label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerBase" value="120000" min="0" step="1000" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="offerBonusPct">Target bonus <span class="hint">(% of base)</span></label>
+              <div class="input-wrap"><input class="has-suffix" type="number" id="offerBonusPct" value="10" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="offerEquity">Equity / RSUs <span class="hint">(per year)</span></label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="offerOther">Other comp <span class="hint">(per year)</span></label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerOther" value="0" min="0" step="500" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="offerSignon">Sign-on bonus</label>
+              <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerSignon" value="0" min="0" step="1000" inputmode="numeric" /></div>
+            </div>
+            <div class="field">
+              <label for="offerTenure">Years you'd stay</label>
+              <input type="number" id="offerTenure" value="4" min="1" max="40" step="1" inputmode="numeric" />
+            </div>
+          </div>
+          <hr class="divider" />
+          <p class="section-label">The schedule it demands</p>
+          <div class="fields">
+            <div class="field wide">
+              <label for="offerHours">Hours per day — <span class="mono" id="offerHoursEcho">10</span></label>
+              <input type="range" id="offerHoursRange" min="2" max="12" step="0.5" value="10" aria-hidden="true" tabindex="-1" />
+              <input type="number" id="offerHours" value="10" min="0" max="24" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="offerDays">Days per week</label>
+              <input type="number" id="offerDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="offerWeeksOff">Weeks off / year</label>
+              <input type="number" id="offerWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="offerCommute">Commute <span class="hint">(hrs/week)</span></label>
+              <input type="number" id="offerCommute" value="1" min="0" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label>&nbsp;</label>
+              <p class="hint" style="margin: 6px 0 0;">Hybrid? 1-hr round trip × 2 days = 2 hrs/week. Count it.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <section class="ask" aria-labelledby="askHead">
-        <h2 id="askHead">First — what does free time mean to you?</h2>
-        <p class="ask-sub">An hour isn't worth the same to everyone. Name what yours are for, and every verdict below will speak in those terms instead of just dollars.</p>
+        <h2 id="askHead">What does free time mean to you?</h2>
         <div class="ask-grid">
           <div>
             <p class="section-label" id="meaningLabel">My free hours are for…</p>
@@ -343,7 +455,6 @@
                 <input type="range" id="buybackRange" min="0" max="400" step="5" value="75" aria-hidden="true" tabindex="-1" />
                 <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="buyback" value="75" min="0" step="5" inputmode="numeric" /></div>
               </div>
-              <span class="hint">An evening back, an hour of sleep, an hour with family — name your price. A starting guess is filled in; move it until it feels honest, and we'll hold the offer to it.</span>
             </div>
             <div class="life-inputs">
               <div class="field">
@@ -353,7 +464,7 @@
               <div class="field">
                 <label for="lifeMaint">Life upkeep <span class="hint">(hrs/day)</span></label>
                 <input type="number" id="lifeMaint" value="3" min="0" max="16" step="0.5" inputmode="decimal" />
-                <span class="hint">Meals, chores, errands, admin — awake, but not really yours.</span>
+                <span class="hint">Meals, chores, admin.</span>
               </div>
             </div>
           </div>
@@ -368,232 +479,114 @@
         </div>
       </section>
 
-      <div class="grid">
-        <div class="col-inputs">
-          <section class="panel" aria-labelledby="nowHead">
-            <div class="panel-head">
-              <h3 id="nowHead">Current role</h3>
-              <span class="tag tag-now" id="nowTag">Current role</span>
+      <div class="results">
+        <section class="panel" aria-labelledby="lifeHead">
+          <div class="panel-head"><h3 id="lifeHead">Hours of life vs. hours of work</h3></div>
+          <p class="sub"><span class="mono" id="lifeWaking">5,840</span> waking hrs/yr, split three ways.</p>
+          <div class="life-legend" aria-hidden="true">
+            <span><span class="sw sw-work"></span>Work + commute</span>
+            <span><span class="sw sw-maint"></span>Life upkeep</span>
+            <span><span class="sw sw-yours"></span>Actually yours</span>
+          </div>
+          <div class="life-row">
+            <div class="life-row-head"><span class="who" id="lifeWhoNow">Current role</span><span class="sold" id="lifeSoldNow"></span></div>
+            <div class="life-track" role="img" id="lifeTrackNow" aria-label="">
+              <div class="seg seg-work-now" id="segWorkNow"><span id="segWorkNowPct"></span></div>
+              <div class="seg seg-maint" id="segMaintNow"><span id="segMaintNowPct"></span></div>
+              <div class="seg seg-yours" id="segYoursNow"><span id="segYoursNowPct"></span></div>
             </div>
-            <p class="sub">Your baseline. Sample numbers are filled in — replace them with your own.</p>
-            <div class="fields">
-              <div class="field wide">
-                <label for="nowName">Company / role <span class="hint">(just a label)</span></label>
-                <input type="text" id="nowName" value="Current role" maxlength="48" style="font-family: inherit;" />
-              </div>
-              <div class="field">
-                <label for="nowBase">Base salary</label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowBase" value="110000" min="0" step="1000" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="nowBonusPct">Bonus <span class="hint">(% of base)</span></label>
-                <div class="input-wrap"><input class="has-suffix" type="number" id="nowBonusPct" value="0" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
-              </div>
-              <div class="field">
-                <label for="nowEquity">Equity / RSUs <span class="hint">(per year)</span></label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="nowOther">Other comp <span class="hint">(per year)</span></label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="nowOther" value="0" min="0" step="500" inputmode="numeric" /></div>
-              </div>
+            <p class="life-caption" id="lifeCaptionNow"></p>
+          </div>
+          <div class="life-row">
+            <div class="life-row-head"><span class="who" id="lifeWhoOffer">Offer</span><span class="sold" id="lifeSoldOffer"></span></div>
+            <div class="life-track" role="img" id="lifeTrackOffer" aria-label="">
+              <div class="seg seg-work-offer" id="segWorkOffer"><span id="segWorkOfferPct"></span></div>
+              <div class="seg seg-maint" id="segMaintOffer"><span id="segMaintOfferPct"></span></div>
+              <div class="seg seg-yours" id="segYoursOffer"><span id="segYoursOfferPct"></span></div>
             </div>
-            <hr class="divider" />
-            <p class="section-label">Your time</p>
-            <div class="fields">
-              <div class="field">
-                <label for="nowHours">Hours per day</label>
-                <input type="number" id="nowHours" value="8" min="0" max="24" step="0.5" inputmode="decimal" />
-              </div>
-              <div class="field">
-                <label for="nowDays">Days per week</label>
-                <input type="number" id="nowDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
-              </div>
-              <div class="field">
-                <label for="nowWeeksOff">Weeks off / year</label>
-                <input type="number" id="nowWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
-              </div>
-              <div class="field">
-                <label for="nowCommute">Commute <span class="hint">(hrs/week)</span></label>
-                <input type="number" id="nowCommute" value="0.5" min="0" step="0.5" inputmode="decimal" />
-              </div>
-            </div>
-          </section>
+            <p class="life-caption" id="lifeCaptionOffer"></p>
+          </div>
+          <p class="life-trade" id="lifeTrade"></p>
+          <p class="buyback-line" id="buybackLine"></p>
+        </section>
 
-          <section class="panel" aria-labelledby="offerHead">
-            <div class="panel-head">
-              <h3 id="offerHead">The offer</h3>
-              <span class="tag tag-offer" id="offerTag">New offer</span>
+        <section class="panel" aria-labelledby="rateHead">
+          <div class="panel-head"><h3 id="rateHead">Effective hourly rate</h3></div>
+          <p class="sub">Total comp ÷ total hours, commute included.</p>
+          <div class="rate-cards">
+            <div class="rate-card now">
+              <p class="who" id="nowWho">Current role</p>
+              <div class="rate" id="nowRate">$0<small>/hr</small></div>
+              <dl>
+                <div><dt>Total comp</dt><dd id="nowTotal">$0</dd></div>
+                <div><dt>Hours / year</dt><dd id="nowHoursYr">0</dd></div>
+                <div><dt>Hours / week</dt><dd id="nowHoursWk">0</dd></div>
+              </dl>
             </div>
-            <p class="sub">Type in any offer — real or hypothetical. Sample numbers are filled in; equity counts at its yearly value, and a sign-on is spread over the years you'd stay.</p>
-            <div class="fields">
-              <div class="field wide">
-                <label for="offerName">Company / role <span class="hint">(just a label)</span></label>
-                <input type="text" id="offerName" value="New offer" maxlength="48" style="font-family: inherit;" />
-              </div>
-              <div class="field">
-                <label for="offerBase">Base salary</label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerBase" value="120000" min="0" step="1000" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="offerBonusPct">Target bonus <span class="hint">(% of base)</span></label>
-                <div class="input-wrap"><input class="has-suffix" type="number" id="offerBonusPct" value="10" min="0" step="1" inputmode="decimal" /><span class="suffix">%</span></div>
-              </div>
-              <div class="field">
-                <label for="offerEquity">Equity / RSUs <span class="hint">(per year)</span></label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerEquity" value="0" min="0" step="1000" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="offerOther">Other comp <span class="hint">(per year)</span></label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerOther" value="0" min="0" step="500" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="offerSignon">Sign-on bonus</label>
-                <div class="input-wrap"><span class="prefix">$</span><input class="has-prefix" type="number" id="offerSignon" value="0" min="0" step="1000" inputmode="numeric" /></div>
-              </div>
-              <div class="field">
-                <label for="offerTenure">Years you'd stay</label>
-                <input type="number" id="offerTenure" value="4" min="1" max="40" step="1" inputmode="numeric" />
-              </div>
+            <div class="rate-card offer">
+              <p class="who" id="offerWho">Offer</p>
+              <div class="rate" id="offerRate">$0<small>/hr</small></div>
+              <dl>
+                <div><dt>Total comp</dt><dd id="offerTotal">$0</dd></div>
+                <div><dt>Hours / year</dt><dd id="offerHoursYr">0</dd></div>
+                <div><dt>Hours / week</dt><dd id="offerHoursWk">0</dd></div>
+              </dl>
             </div>
-            <hr class="divider" />
-            <p class="section-label">The schedule it demands</p>
-            <div class="fields">
-              <div class="field wide">
-                <label for="offerHours">Hours per day — <span class="mono" id="offerHoursEcho">10</span></label>
-                <input type="range" id="offerHoursRange" min="2" max="12" step="0.5" value="10" aria-hidden="true" tabindex="-1" />
-                <input type="number" id="offerHours" value="10" min="0" max="24" step="0.5" inputmode="decimal" />
-              </div>
-              <div class="field">
-                <label for="offerDays">Days per week</label>
-                <input type="number" id="offerDays" value="5" min="0" max="7" step="0.5" inputmode="decimal" />
-              </div>
-              <div class="field">
-                <label for="offerWeeksOff">Weeks off / year</label>
-                <input type="number" id="offerWeeksOff" value="3" min="0" max="51" step="1" inputmode="numeric" />
-              </div>
-              <div class="field">
-                <label for="offerCommute">Commute <span class="hint">(hrs/week)</span></label>
-                <input type="number" id="offerCommute" value="1" min="0" step="0.5" inputmode="decimal" />
-              </div>
-              <div class="field">
-                <label>&nbsp;</label>
-                <p class="hint" style="margin: 6px 0 0;">Hybrid? A 1-hr round trip, 2 days a week = 2 hrs/week of unpaid time. Count it.</p>
-              </div>
+          </div>
+          <div class="bars" aria-hidden="true">
+            <div class="bar-row"><span class="blabel" id="barLabelNow">Now</span><div class="bar-track"><div class="bar-fill now" id="barNow" style="width:0%"></div></div><span class="bval" id="barNowVal"></span></div>
+            <div class="bar-row"><span class="blabel" id="barLabelOffer">Offer</span><div class="bar-track"><div class="bar-fill offer" id="barOffer" style="width:0%"></div></div><span class="bval" id="barOfferVal"></span></div>
+          </div>
+          <div class="tiles">
+            <div class="tile">
+              <p class="t-label">Total comp difference</p>
+              <div class="t-value" id="tileCompDelta">—</div>
+              <div class="t-note" id="tileCompNote"></div>
             </div>
-          </section>
-        </div>
+            <div class="tile">
+              <p class="t-label">Hourly rate difference</p>
+              <div class="t-value" id="tileRateDelta">—</div>
+              <div class="t-note" id="tileRateNote"></div>
+            </div>
+            <div class="tile">
+              <p class="t-label">Extra hours per year</p>
+              <div class="t-value" id="tileHoursDelta">—</div>
+              <div class="t-note" id="tileHoursNote"></div>
+            </div>
+            <div class="tile">
+              <p class="t-label">What the extra hours pay</p>
+              <div class="t-value" id="tileMarginal">—</div>
+              <div class="t-note" id="tileMarginalNote"></div>
+            </div>
+          </div>
+        </section>
 
-        <div class="col-results">
-          <section class="panel" aria-labelledby="lifeHead">
-            <div class="panel-head"><h3 id="lifeHead">Hours of life vs. hours of work</h3></div>
-            <p class="sub">Your whole waking year — <span class="mono" id="lifeWaking">5,840</span> hours — split three ways. Work is what you sell; upkeep is spoken for; the rest is actually yours.</p>
-            <div class="life-legend" aria-hidden="true">
-              <span><span class="sw sw-work"></span>Work + commute</span>
-              <span><span class="sw sw-maint"></span>Life upkeep</span>
-              <span><span class="sw sw-yours"></span>Actually yours</span>
+        <section class="panel" aria-labelledby="beHead">
+          <div class="panel-head"><h3 id="beHead">What it would take</h3></div>
+          <div class="breakeven-grid">
+            <div>
+              <p class="be-label">Base salary that ties your current rate</p>
+              <div class="big-figure" id="beBase">$0</div>
+              <p class="be-note" id="beBaseNote"></p>
             </div>
-            <div class="life-row">
-              <div class="life-row-head"><span class="who" id="lifeWhoNow">Current role</span><span class="sold" id="lifeSoldNow"></span></div>
-              <div class="life-track" role="img" id="lifeTrackNow" aria-label="">
-                <div class="seg seg-work-now" id="segWorkNow"><span id="segWorkNowPct"></span></div>
-                <div class="seg seg-maint" id="segMaintNow"><span id="segMaintNowPct"></span></div>
-                <div class="seg seg-yours" id="segYoursNow"><span id="segYoursNowPct"></span></div>
-              </div>
-              <p class="life-caption" id="lifeCaptionNow"></p>
+            <div>
+              <p class="be-label">This offer, at your current schedule</p>
+              <div class="big-figure" id="beRestated">$0<span style="font-size:1rem;color:var(--ink-faint)">/yr</span></div>
+              <p class="be-note" id="beRestatedNote"></p>
             </div>
-            <div class="life-row">
-              <div class="life-row-head"><span class="who" id="lifeWhoOffer">Offer</span><span class="sold" id="lifeSoldOffer"></span></div>
-              <div class="life-track" role="img" id="lifeTrackOffer" aria-label="">
-                <div class="seg seg-work-offer" id="segWorkOffer"><span id="segWorkOfferPct"></span></div>
-                <div class="seg seg-maint" id="segMaintOffer"><span id="segMaintOfferPct"></span></div>
-                <div class="seg seg-yours" id="segYoursOffer"><span id="segYoursOfferPct"></span></div>
-              </div>
-              <p class="life-caption" id="lifeCaptionOffer"></p>
-            </div>
-            <p class="life-trade" id="lifeTrade"></p>
-            <p class="buyback-line" id="buybackLine"></p>
-          </section>
+          </div>
+        </section>
 
-          <section class="panel" aria-labelledby="rateHead">
-            <div class="panel-head"><h3 id="rateHead">Effective hourly rate</h3></div>
-            <p class="sub">Total yearly comp ÷ total yearly hours — work plus commute.</p>
-            <div class="rate-cards">
-              <div class="rate-card now">
-                <p class="who" id="nowWho">Current role</p>
-                <div class="rate" id="nowRate">$0<small>/hr</small></div>
-                <dl>
-                  <div><dt>Total comp</dt><dd id="nowTotal">$0</dd></div>
-                  <div><dt>Hours / year</dt><dd id="nowHoursYr">0</dd></div>
-                  <div><dt>Hours / week</dt><dd id="nowHoursWk">0</dd></div>
-                </dl>
-              </div>
-              <div class="rate-card offer">
-                <p class="who" id="offerWho">Offer</p>
-                <div class="rate" id="offerRate">$0<small>/hr</small></div>
-                <dl>
-                  <div><dt>Total comp</dt><dd id="offerTotal">$0</dd></div>
-                  <div><dt>Hours / year</dt><dd id="offerHoursYr">0</dd></div>
-                  <div><dt>Hours / week</dt><dd id="offerHoursWk">0</dd></div>
-                </dl>
-              </div>
-            </div>
-            <div class="bars" aria-hidden="true">
-              <div class="bar-row"><span class="blabel" id="barLabelNow">Now</span><div class="bar-track"><div class="bar-fill now" id="barNow" style="width:0%"></div></div><span class="bval" id="barNowVal"></span></div>
-              <div class="bar-row"><span class="blabel" id="barLabelOffer">Offer</span><div class="bar-track"><div class="bar-fill offer" id="barOffer" style="width:0%"></div></div><span class="bval" id="barOfferVal"></span></div>
-            </div>
-            <div class="tiles">
-              <div class="tile">
-                <p class="t-label">Total comp difference</p>
-                <div class="t-value" id="tileCompDelta">—</div>
-                <div class="t-note" id="tileCompNote"></div>
-              </div>
-              <div class="tile">
-                <p class="t-label">Hourly rate difference</p>
-                <div class="t-value" id="tileRateDelta">—</div>
-                <div class="t-note" id="tileRateNote"></div>
-              </div>
-              <div class="tile">
-                <p class="t-label">Extra hours per year</p>
-                <div class="t-value" id="tileHoursDelta">—</div>
-                <div class="t-note" id="tileHoursNote"></div>
-              </div>
-              <div class="tile">
-                <p class="t-label">What the extra hours pay</p>
-                <div class="t-value" id="tileMarginal">—</div>
-                <div class="t-note" id="tileMarginalNote"></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="beHead">
-            <div class="panel-head"><h3 id="beHead">What it would take</h3></div>
-            <p class="sub">The two numbers to carry into a negotiation.</p>
-            <div class="breakeven-grid">
-              <div>
-                <p class="be-label">Base salary that ties your current rate</p>
-                <div class="big-figure" id="beBase">$0</div>
-                <p class="be-note" id="beBaseNote"></p>
-              </div>
-              <div>
-                <p class="be-label">This offer, at your current schedule</p>
-                <div class="big-figure" id="beRestated">$0<span style="font-size:1rem;color:var(--ink-faint)">/yr</span></div>
-                <p class="be-note" id="beRestatedNote"></p>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="takeHead">
-            <div class="panel-head"><h3 id="takeHead">The time math</h3></div>
-            <p class="takeaway" id="takeTime"></p>
-            <p class="takeaway" id="takeMoney"></p>
-          </section>
-        </div>
+        <section class="panel" aria-labelledby="takeHead">
+          <div class="panel-head"><h3 id="takeHead">The time math</h3></div>
+          <p class="takeaway" id="takeTime"></p>
+          <p class="takeaway" id="takeMoney"></p>
+        </section>
       </div>
 
       <section class="panel scenarios" aria-labelledby="scHead">
         <div class="panel-head"><h3 id="scHead">Scenario check</h3></div>
-        <p class="sub">Common shapes of offer, priced against your current role above — in dollars per hour, and in share of your waking life. Scenarios use your entered weeks off and commute.</p>
+        <p class="sub">Vs. your current role, using your weeks off &amp; commute.</p>
         <table>
           <thead>
             <tr>
@@ -610,7 +603,7 @@
       </section>
 
       <footer>
-        <p class="fineprint">Gross pay only — no taxes, benefits value, or equity risk. Equity is counted at face value per year; a sign-on is spread evenly over the years you'd stay. Hours include commute time when you enter it. The waking year is 365 days minus your sleep; “actually yours” also subtracts your life-upkeep estimate — both are yours to adjust above. Nothing you type here leaves your browser — no tracking, no storage, no external requests.</p>
+        <p class="fineprint">Gross pay only. Equity at face value; sign-on spread evenly. Nothing you type leaves your browser.</p>
         <button class="copy-btn" id="copyBtn" type="button">Copy summary</button>
       </footer>
     </div>
@@ -739,41 +732,36 @@
             lifeBar(now.hours, yoursNow, ["segWorkNow", "segMaintNow", "segYoursNow"], nowName));
           $("lifeTrackOffer").setAttribute("aria-label",
             lifeBar(off.hours, yoursOffer, ["segWorkOffer", "segMaintOffer", "segYoursOffer"], name));
-          $("lifeCaptionNow").innerHTML = "Work takes <strong>" + num0.format(now.hours) + " hrs</strong> — leaving <strong>" +
-            num0.format(yoursNow) + " hrs a year</strong> that are actually yours, about " +
-            num1.format(yoursNow / 365) + " a day for " + phrase + ".";
-          $("lifeCaptionOffer").innerHTML = "Work takes <strong>" + num0.format(off.hours) + " hrs</strong> — leaving <strong>" +
-            num0.format(yoursOffer) + " hrs a year</strong> that are actually yours, about " +
-            num1.format(yoursOffer / 365) + " a day for " + phrase + ".";
+          $("lifeCaptionNow").innerHTML = "<strong>" + num0.format(now.hours) + " hrs</strong> work → <strong>" +
+            num0.format(yoursNow) + " hrs/yr yours</strong> (~" + num1.format(yoursNow / 365) + "/day for " + phrase + ").";
+          $("lifeCaptionOffer").innerHTML = "<strong>" + num0.format(off.hours) + " hrs</strong> work → <strong>" +
+            num0.format(yoursOffer) + " hrs/yr yours</strong> (~" + num1.format(yoursOffer / 365) + "/day for " + phrase + ").";
 
           var lifeSentence = "";
           if (hoursDelta > 0) {
             var yoursShare = yoursNow > 0 ? hoursDelta / yoursNow : 0;
-            $("lifeTrade").innerHTML = "The trade, in life terms: <strong>" + num0.format(hoursDelta) +
-              " hours a year</strong> of " + phrase + " — " + num0.format(hoursDelta / wakingPerDay) +
-              " waking days, <strong>" + sharePct(yoursShare) + " of the time that's actually yours</strong>, " +
-              num0.format(hoursDelta * 10) + " hours over a decade" +
-              (compDelta > 0 ? " — in exchange for <strong>" + usd0.format(compDelta) + " a year</strong>." :
-                compDelta < 0 ? " — and you'd be paid <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> for giving them up." :
-                " — for no extra money at all.");
+            $("lifeTrade").innerHTML = "The trade: <strong>" + num0.format(hoursDelta) + " hrs/yr</strong> of " + phrase +
+              " (" + num0.format(hoursDelta / wakingPerDay) + " waking days; <strong>" + sharePct(yoursShare) +
+              " of your own time</strong>; " + num0.format(hoursDelta * 10) + " hrs/decade)" +
+              (compDelta > 0 ? " for <strong>" + usd0.format(compDelta) + "/yr</strong>." :
+                compDelta < 0 ? " — and <strong>" + usd0.format(Math.abs(compDelta)) + " less</strong> pay." :
+                " — for no extra money.");
             lifeSentence = " In life terms, you'd go from selling <strong>" + sharePct(soldNow) +
               "</strong> of your waking year to <strong>" + sharePct(soldOffer) + "</strong> — giving up " +
               num0.format(hoursDelta) + " hours a year of " + phrase + ", " + sharePct(yoursShare) +
               " of the time that's actually yours.";
           } else if (hoursDelta < 0) {
-            $("lifeTrade").innerHTML = "The gain, in life terms: <strong>" + num0.format(Math.abs(hoursDelta)) +
-              " hours a year back</strong> — " + num0.format(Math.abs(hoursDelta) / wakingPerDay) +
-              " waking days annually for " + phrase + ", " + num0.format(Math.abs(hoursDelta) * 10) +
-              " hours over a decade" +
-              (compDelta >= 0 ? ", and more money besides." :
-                ", bought with <strong>" + usd0.format(Math.abs(compDelta)) + " a year</strong> of pay.");
+            $("lifeTrade").innerHTML = "The gain: <strong>" + num0.format(Math.abs(hoursDelta)) + " hrs/yr back</strong> (" +
+              num0.format(Math.abs(hoursDelta) / wakingPerDay) + " waking days/yr for " + phrase + "; " +
+              num0.format(Math.abs(hoursDelta) * 10) + " hrs/decade)" +
+              (compDelta >= 0 ? ", plus more money." :
+                ", for <strong>" + usd0.format(Math.abs(compDelta)) + "/yr</strong> less pay.");
             lifeSentence = " In life terms, you'd sell <strong>" + sharePct(soldOffer) +
               "</strong> of your waking year instead of " + sharePct(soldNow) + " — " +
               num0.format(Math.abs(hoursDelta)) + " hours a year back for " + phrase + ".";
           } else {
-            $("lifeTrade").innerHTML = "Same hours either way: both roles sell <strong>" + sharePct(soldNow) +
-              "</strong> of your waking year, leaving <strong>" + num0.format(yoursNow) +
-              " hours a year</strong> for " + phrase + ". Only the money separates them.";
+            $("lifeTrade").innerHTML = "Same hours either way: both sell <strong>" + sharePct(soldNow) +
+              "</strong> of your waking year, leaving <strong>" + num0.format(yoursNow) + " hrs/yr</strong> for " + phrase + ".";
             lifeSentence = " Either way you'd sell <strong>" + sharePct(soldNow) +
               "</strong> of your waking year, so your time for " + phrase + " is untouched.";
           }
@@ -781,25 +769,22 @@
           if (hoursDelta > 0 && buyback > 0) {
             var marginalRate = compDelta / hoursDelta;
             if (marginalRate >= buyback) {
-              $("buybackLine").innerHTML = "Your price check: at your current <strong>" + usd0.format(buyback) +
-                "</strong> buy-back price, this offer pays <strong>" + usd2.format(marginalRate) +
-                "</strong> for each extra hour — at or above that price. By that valuation, the trade clears.";
+              $("buybackLine").innerHTML = "Price check: offer pays <strong>" + usd2.format(marginalRate) +
+                "/hr</strong> for extra hours — at/above your <strong>" + usd0.format(buyback) + "</strong> buy-back price. It clears.";
             } else {
-              $("buybackLine").innerHTML = "Your price check: at your current <strong>" + usd0.format(buyback) +
-                "</strong> buy-back price, this offer pays only <strong>" + usd2.format(Math.max(marginalRate, 0)) +
-                "</strong> for each extra hour — <strong>" + usd0.format(buyback - Math.max(marginalRate, 0)) +
-                " an hour below that price</strong> for " + phrase + ".";
+              $("buybackLine").innerHTML = "Price check: offer pays <strong>" + usd2.format(Math.max(marginalRate, 0)) +
+                "/hr</strong> for extra hours — <strong>" + usd0.format(buyback - Math.max(marginalRate, 0)) +
+                "/hr below</strong> your <strong>" + usd0.format(buyback) + "</strong> buy-back price for " + phrase + ".";
             }
           } else if (hoursDelta < 0 && buyback > 0) {
-            $("buybackLine").innerHTML = "Your price check: at your <strong>" + usd0.format(buyback) +
-              "/hr</strong> buy-back price, the " + num0.format(Math.abs(hoursDelta)) + " hours a year you'd get back for " +
-              phrase + " are worth <strong>" + usd0.format(buyback * Math.abs(hoursDelta)) + " a year</strong> to you" +
-              (compDelta < 0 ? " — against " + usd0.format(Math.abs(compDelta)) + " of pay given up." : ".");
+            $("buybackLine").innerHTML = "Price check: " + num0.format(Math.abs(hoursDelta)) + " hrs/yr back for " + phrase +
+              " × your <strong>" + usd0.format(buyback) + "/hr</strong> = <strong>" + usd0.format(buyback * Math.abs(hoursDelta)) + "/yr</strong>" +
+              (compDelta < 0 ? ", vs. " + usd0.format(Math.abs(compDelta)) + " pay given up." : ".");
           } else if (buyback > 0) {
-            $("buybackLine").innerHTML = "Your price check: no extra hours are being bought or sold here, so your current <strong>" +
-              usd0.format(buyback) + "/hr</strong> buy-back price for an hour of " + phrase + " isn't tested by this offer.";
+            $("buybackLine").innerHTML = "Price check: no hours bought or sold — your <strong>" +
+              usd0.format(buyback) + "/hr</strong> buy-back price isn't tested here.";
           } else {
-            $("buybackLine").textContent = "Set a buy-back price above and this line will hold the offer to it.";
+            $("buybackLine").textContent = "Set a buy-back price above to test the offer against it.";
           }
 
           var tc = $("tileCompDelta");
@@ -829,8 +814,8 @@
             tm.textContent = usd2.format(marginal) + "/hr";
             tm.className = "t-value " + (marginal >= now.rate ? "pos" : "neg");
             tmNote.textContent = marginal >= now.rate
-              ? "The extra hours pay at or above your current rate — a genuinely good trade."
-              : "Every extra hour is bought at " + usd2.format(marginal) + " — below the " + usd2.format(now.rate) + " your hours earn now.";
+              ? "Extra hours pay at/above your current rate."
+              : "Below your current " + usd2.format(now.rate) + "/hr.";
           } else if (hoursDelta < 0) {
             tm.textContent = "Fewer hours";
             tm.className = "t-value pos";
@@ -838,11 +823,11 @@
           } else if (hoursDelta > 0) {
             tm.textContent = "$0.00/hr";
             tm.className = "t-value neg";
-            tmNote.textContent = "More hours for the same money — the extra time pays nothing.";
+            tmNote.textContent = "More hours, same money.";
           } else {
             tm.textContent = "—";
             tm.className = "t-value";
-            tmNote.textContent = "Same hours as now; the rate difference is the whole story.";
+            tmNote.textContent = "Same hours; rate is the whole story.";
           }
 
           /* Break-even: bonus is a % of base, so it scales with the base we're solving for.
@@ -850,34 +835,37 @@
           var fixedNonBase = off.equity + off.other + off.signonYr;
           var beBase = Math.max(0, (now.rate * off.hours - fixedNonBase) / (1 + off.bonusPct / 100));
           $("beBase").textContent = usd0.format(beBase);
-          $("beBaseNote").textContent = "At " + name + "'s schedule (" + num0.format(off.hours) + " hrs/yr) and its bonus/equity, base would need to be " +
-            usd0.format(beBase) + " to match your current " + usd2.format(now.rate) + "/hr. It's offering " + usd0.format(off.base) + " — a gap of " + usd0.format(Math.abs(beBase - off.base)) + (beBase > off.base ? " short." : " above the line.");
+          $("beBaseNote").textContent = "Ties your " + usd2.format(now.rate) + "/hr at " + num0.format(off.hours) +
+            " hrs/yr. Offered: " + usd0.format(off.base) + " — " + usd0.format(Math.abs(beBase - off.base)) + (beBase > off.base ? " short." : " above the line.");
 
           var restated = off.rate * now.hours;
           $("beRestated").innerHTML = usd0.format(restated) + "<span style=\"font-size:1rem;color:var(--ink-faint)\">/yr</span>";
-          $("beRestatedNote").textContent = "If " + name + " paid its " + usd2.format(off.rate) + "/hr rate for only your current " + num0.format(now.hours) + " hrs/yr, the job would be worth " + usd0.format(restated) + " a year — " + usd0.format(Math.abs(now.total - restated)) + (restated < now.total ? " less than " + nowName + " pays you for the same hours." : " more than " + nowName + " pays you for the same hours.");
+          $("beRestatedNote").textContent = usd2.format(off.rate) + "/hr × your current " + num0.format(now.hours) + " hrs/yr — " +
+            usd0.format(Math.abs(now.total - restated)) + (restated < now.total ? " less" : " more") + " than " + nowName + " for the same hours.";
 
           /* Time math */
           if (hoursDelta > 0) {
             var decade = hoursDelta * 10;
-            $("takeTime").innerHTML = "The time cost: <strong>" + num0.format(hoursDelta) + " extra hours a year</strong> — that's " +
-              num0.format(hoursDelta / wakingPerDay) + " waking days of " + phrase + " annually, and <strong>" + num0.format(decade) + " hours over a decade</strong>, roughly " +
-              num1.format(decade / (off.hrsPerWeek > 0 ? off.hrsPerWeek : 40)) + " extra working weeks at the offer's pace. A year of evenings at this stage of life can't be bought back later at any price.";
+            $("takeTime").innerHTML = "Time cost: <strong>" + num0.format(hoursDelta) + " extra hrs/yr</strong> — " +
+              num0.format(hoursDelta / wakingPerDay) + " waking days of " + phrase + " a year, <strong>" + num0.format(decade) +
+              " hrs/decade</strong> (~" + num1.format(decade / (off.hrsPerWeek > 0 ? off.hrsPerWeek : 40)) + " working weeks at the offer's pace).";
           } else if (hoursDelta < 0) {
-            $("takeTime").innerHTML = "The time win: <strong>" + num0.format(Math.abs(hoursDelta)) + " hours back a year</strong> versus " + nowName + " — " +
-              num0.format(Math.abs(hoursDelta) / wakingPerDay) + " waking days annually for " + phrase + ", time no raise has to buy back.";
+            $("takeTime").innerHTML = "Time win: <strong>" + num0.format(Math.abs(hoursDelta)) + " hrs/yr back</strong> vs. " + nowName +
+              " — " + num0.format(Math.abs(hoursDelta) / wakingPerDay) + " waking days/yr for " + phrase + ".";
           } else {
-            $("takeTime").innerHTML = "No time difference: both roles ask for <strong>" + num0.format(now.hours) + " hours a year</strong>, so this is a pure pay comparison.";
+            $("takeTime").innerHTML = "No time difference: both ask <strong>" + num0.format(now.hours) + " hrs/yr</strong>. Pure pay comparison.";
           }
           if (compDelta > 0 && hoursDelta > 0) {
-            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(compDelta) + " more per year</strong> is real money. The question is whether selling " +
-              num0.format(hoursDelta) + " hours of " + phrase + " at <strong>" + usd2.format(compDelta / hoursDelta) + "/hr</strong> beats what those hours are worth to you — your current job values them at " + usd2.format(now.rate) + "/hr, and your buy-back price is " + usd0.format(buyback) + ".";
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr</strong>, selling " +
+              num0.format(hoursDelta) + " hrs of " + phrase + " at <strong>" + usd2.format(compDelta / hoursDelta) + "/hr</strong> (now: " +
+              usd2.format(now.rate) + "/hr; your buy-back price: " + usd0.format(buyback) + ").";
           } else if (compDelta > 0) {
-            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(compDelta) + " more per year</strong> without giving up more time. On money vs. time, that's strictly better.";
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(compDelta) + " more/yr</strong>, no extra time. Strictly better.";
           } else if (compDelta < 0) {
-            $("takeMoney").innerHTML = "The money side: <strong>" + usd0.format(Math.abs(compDelta)) + " less per year</strong> than " + nowName + ". It would have to win on something this calculator can't see — equity upside, the team, the work itself.";
+            $("takeMoney").innerHTML = "Money side: <strong>" + usd0.format(Math.abs(compDelta)) + " less/yr</strong> than " + nowName +
+              ". It'd have to win on what numbers can't see — team, work, upside.";
           } else {
-            $("takeMoney").innerHTML = "The money side: identical total comp. Only the hours separate the two.";
+            $("takeMoney").innerHTML = "Money side: identical comp. Only hours differ.";
           }
 
           /* Verdict */
